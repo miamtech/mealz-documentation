@@ -117,7 +117,7 @@ See [basket synchronization](../set-up-and-usage/basket-synchronization)
 
 - `load: (externalId) => void`: Informs Mealz that the active point of sale has changed.
   :::warning
-    **Deprecated for page-load setup.** In V3, the store is initialized from the `store_id` query parameter on your SSR requests. See [Migrating from V2 to V3](../migration-v2-v3) if you are upgrading.
+    **Deprecated for page-load setup.** In V3, the store is initialized from the `store_id` query parameter on your SSR requests. See [Migrating from V2 to V3](../migrating-from-earlier-versions/migration-v2-v3) if you are upgrading.
   :::
 
   Call `pos.load` only when the user changes store **without a full page reload**. If the change triggers a navigation or reload, pass the new `store_id` on the next SSR request instead.
@@ -151,18 +151,18 @@ See [basket synchronization](../set-up-and-usage/basket-synchronization)
 ## window.mealz.supplier
 - `setupWithToken: (token: string) => void`: Loads the supplier token. 
   :::warning
-    **Deprecated.** The SSR API reads the `Supplier-token` header instead. See [Migrating from V2 to V3](../migration-v2-v3) if you are upgrading.
+    **Deprecated.** The SSR API reads the `Supplier-token` header instead. See [Migrating from V2 to V3](../migrating-from-earlier-versions/migration-v2-v3) if you are upgrading.
   :::
 - `load: (supplierId: number | string) => void`: Identify the client website
   :::warning
-    **Deprecated.** The SSR API reads the `Supplier-token` header instead. See [Migrating from V2 to V3](../migration-v2-v3) if you are upgrading.
+    **Deprecated.** The SSR API reads the `Supplier-token` header instead. See [Migrating from V2 to V3](../migrating-from-earlier-versions/migration-v2-v3) if you are upgrading.
   :::
 
 ## window.mealz.user
 
 - `loadWithExternalId: (id, forbidProfiling = false) => void`: Notifies Mealz that the user has logged in.
   :::warning
-    **Deprecated for the usual page-load setup.** In most cases, V3 initializes the logged-in user from the `Authorization` header on your SSR requests. See [Migrating from V2 to V3](../migration-v2-v3) if you are upgrading.
+    **Deprecated for the usual page-load setup.** In most cases, V3 initializes the logged-in user from the `Authorization` header on your SSR requests. See [Migrating from V2 to V3](../migrating-from-earlier-versions/migration-v2-v3) if you are upgrading.
 
     This method stays available in V3 for a [client-side setup](#client-side-setup) or a [login without a full page reload](../set-up-and-usage/login-and-logout#log-in).
   :::
@@ -171,7 +171,7 @@ See [basket synchronization](../set-up-and-usage/basket-synchronization)
 
 - `loadWithAuthlessId: (id, forbidProfiling = false) => void`: Notifies Mealz of a guest (authless) session.
   :::warning
-    **Deprecated for the usual page-load setup.** In most cases, V3 initializes the guest session from the `Authless-id` header on your SSR requests. See [Migrating from V2 to V3](../migration-v2-v3) if you are upgrading.
+    **Deprecated for the usual page-load setup.** In most cases, V3 initializes the guest session from the `Authless-id` header on your SSR requests. See [Migrating from V2 to V3](../migrating-from-earlier-versions/migration-v2-v3) if you are upgrading.
 
     This method stays available in V3 for a [client-side setup](#client-side-setup) or a guest id change [without a full page reload](../set-up-and-usage/login-and-logout#log-out).
   :::
@@ -188,7 +188,7 @@ See [basket synchronization](../set-up-and-usage/basket-synchronization)
 - `reset: () => void`: Notify Mealz of a logout without page reload. See [Log out](../set-up-and-usage/login-and-logout#log-out).
 - `setLanguage: (lang: string) => void`: Sets the active language (ISO 639-1 or your custom language code).
   :::warning
-    **Deprecated for page-load setup.** In V3, language is initialized from the `Language-id` header on your SSR requests. See [Migrating from V2 to V3](../migration-v2-v3) if you are upgrading.
+    **Deprecated for page-load setup.** In V3, language is initialized from the `Language-id` header on your SSR requests. See [Migrating from V2 to V3](../migrating-from-earlier-versions/migration-v2-v3) if you are upgrading.
   :::
 
   Call `setLanguage` only when the user changes language **without a full page reload**. If the change triggers a navigation or reload, pass the new `Language-id` on the next SSR request instead.
@@ -210,8 +210,6 @@ See [basket synchronization](../set-up-and-usage/basket-synchronization)
       })
     ```
   :::
-
-- `updateForbidProfiling: (forbidProfiling: boolean, userId: string, isAuthless = false) => void`: Informs Mealz that the profiling permission has changed during execution. It can be used for both logged mode and authless mode (ex: logged user : `updateForbidProfiling(true, '12345')` | authless user: `updateForbidProfiling(true, 'MEALZ-AUTHLESS-12345', true)`)
 
 ## window.mealz.events
 - `storeLocatorOpened: () => Observable<boolean>` Emits either `true` when the store locator is opened or `false` when it's closed
