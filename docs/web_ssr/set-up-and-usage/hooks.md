@@ -30,7 +30,7 @@ When a shopper tries to add a product before choosing a store, **`isStoreValid` 
 
 ### `isLogged`
 
-`isLogged` is `true` when the shopper is logged in from Mealz's perspective (for example after you called the login method or passed the `Authorization` header on SSR requests).
+`isLogged` is `true` when the shopper is logged in from Mealz's perspective (user-id or Bearer on the SSR request, or the matching client call `loadWithExternalId` / `loadWithBearerToken`). Guests use `Authless-id` and stay logged out.
 
 When a shopper tries to add a product while logged out, **`isLogged` is `false`**. Redirect them to your login page if your site requires authentication for add-to-cart. Please note, however, that **Mealz can manage guest baskets** ([`Authless-id`](../integration-reference/pre-rendered-components#authless-user)), so login is not mandatory unless your business rules require it.
 

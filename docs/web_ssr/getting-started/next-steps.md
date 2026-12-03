@@ -20,7 +20,7 @@ Use [Migrating from V2 to V3](../migration-v2-v3) for breaking changes and a mig
 ## Checklist before going live
 
 - [ ] Styles load on every page that shows a Mealz component
-- [ ] Recipe cards render for logged-in and guest users (correct `Authorization` / `Authless-id`)
+- [ ] Recipe cards render for logged-in and guest shoppers (exactly one of `Authless-id`, `Authorization: user_id`, or `Authorization: Bearer`, and the same logged-in mode on every page)
 - [ ] Basket synchronization updates your cart when shoppers add or remove products from Mealz
 - [ ] Hooks send shoppers to store selection or login when required
 - [ ] Login and logout keep Mealz in sync when the page does not fully reload
