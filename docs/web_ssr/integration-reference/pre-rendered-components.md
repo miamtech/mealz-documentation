@@ -55,8 +55,9 @@ Some informations are needed to display all of our components. In order to not h
 
 ```json
 {
-  "Authorization": "user_id <user-token>", // if "Authless-id" is not provided
-  "Authless-id": "<authless-token>", // if "Authorization" is not provided
+  "Authorization": "user_id <user-id>", // logged-in, user-id mode
+  "Authorization": "Bearer <jwt>", // logged-in, bearer mode
+  "Authless-id": "<authless-id>", // if "Authorization" is not provided
   "Supplier-token": "<your-supplier-token>",
   "Language-id": "<your-language-id>",
   "Session-id": "<a-unique-id>",
@@ -64,9 +65,14 @@ Some informations are needed to display all of our components. In order to not h
 }
 ```
 
-- **Authorization**: This header is required to access user information (likes, basket, suggestions). It should be formatted as `"user_id <user-token>"`. If the user is not logged in you must use the `Authless-id` header instead.
+Send **exactly one** shopper identity on each request: `Authless-id`, `Authorization: user_id …`, or `Authorization: Bearer …`. See [Make authenticated requests](../getting-started/make-authenticated-requests#shopper-identity-exactly-one-mode).
 
-- **Authless-id**: This header is necessary for saving user data even when the user is not logged in. It is also used to transfer the basket created while unauthenticated to their account once they log in. To generate an authless token, you can use the [Generate Authless Token](/docs/web_ssr/integration-reference/pre-rendered-components#authless-user) route.
+- **Authorization**: Logged-in shopper. Two formats exist, and a given site uses only one of them (chosen with Mealz, then kept for the whole integration):
+  - `user_id <user-id>` — Mealz user id
+  - `Bearer <jwt>` — retailer access token
+  When the shopper is a guest, omit this header and send `Authless-id` instead.
+
+- **Authless-id**: Guest session. Mealz stores basket and events for a shopper who is not logged in, and can transfer that basket after login. Generate the id with the [Generate Authless Token](/docs/web_ssr/integration-reference/pre-rendered-components#authless-user) route. Do not send it on the same request as `Authorization`.
 
 - **Supplier-token**: We will provide you with a supplier token (in Base64 format). It identifies your website and carries configuration for your environment. See [Note about terminology](#note-about-terminology) for why the header says "supplier" rather than "retailer".
 :::info
@@ -121,7 +127,7 @@ Browsers **never** execute `<script>` tags inserted via `element.innerHTML`. Mea
 
 To inject Mealz HTML from the client without losing script execution:
 
-1. Build the same headers you would send server-side (`Supplier-token`, `Authorization` or `Authless-id`, `Language-id`, `Session-id`, and optionally `cookies-consent`). Managing a guest authless id (generate, store, reuse) is your responsibility on the client.
+1. Build the same headers you would send server-side (`Supplier-token`, exactly one of `Authless-id` / `Authorization: user_id` / `Authorization: Bearer`, `Language-id`, `Session-id`, and optionally `cookies-consent`). Managing a guest authless id (generate, store, reuse) is your responsibility on the client.
 2. `fetch` the SSR endpoint and read the response as text.
 3. Parse the HTML (`DOMParser`), collect every `<script type="module" src="…">`, and append matching `<script type="module">` tags to `document.head` if that `src` is not already loaded. Wait for those scripts to load before relying on the custom elements.
 4. Assign the HTML to your container (`innerHTML` is fine for markup once scripts are handled separately).

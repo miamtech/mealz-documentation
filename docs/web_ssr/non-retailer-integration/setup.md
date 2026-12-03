@@ -29,7 +29,7 @@ There is no need to pass `store_id` or call `window.mealz.pos.load`. Non-retaile
 
 ## Handle user login and logout
 
-User identification works the same way as for retailers. Pass `Authorization` or `Authless-id` on your SSR requests; call the client methods below only when login or logout happens **without a page reload**. See [Handle user login and logout](../set-up-and-usage/login-and-logout).
+User identification works the same way as for retailers: exactly one of `Authless-id`, `Authorization: user_id`, or `Authorization: Bearer` on each SSR request. A site does not mix user-id and Bearer. Call the client methods below only when login or logout happens **without a page reload**. See [Handle user login and logout](../set-up-and-usage/login-and-logout) and [Make authenticated requests](../getting-started/make-authenticated-requests#shopper-identity-exactly-one-mode).
 
 When the user logs in without leaving the page:
 
@@ -37,10 +37,9 @@ When the user logs in without leaving the page:
 window.mealz.user.loadWithExternalId(userId: string, forbidProfiling: boolean).subscribe();
 ```
 
-When the user logs out without leaving the page (or becomes a guest again):
+When the user logs out without leaving the page (or becomes a guest again), call `loadWithAuthlessId` only (`reset()` is a deprecated no-op):
 
 ```ts
-window.mealz.user.reset();
 window.mealz.user.loadWithAuthlessId(authlessId: string, forbidProfiling?: boolean);
 ```
 

@@ -10,11 +10,28 @@ In this step we will build a few small helpers you can reuse for every Mealz SSR
 
 You are integrating Mealz into an **existing** website, so treat shopper context as something you already have (or can add next to your current session/auth code). The snippets below call placeholder helpers such as `getLoggedInUserId()` or `getCookie()` — replace them with your own.
 
+## Shopper identity (exactly one mode)
+
+Every SSR request that needs a shopper must carry **exactly one** identity. Do not send two of them on the same request, and do not omit all of them.
+
+| Mode | Who | Header |
+|------|-----|--------|
+| Guest | Shopper is not logged in | `Authless-id: <authless-id>` |
+| Logged-in, Mealz user id | Shopper is logged in | `Authorization: user_id <user-id>` |
+| Logged-in, retailer Bearer | Shopper is logged in | `Authorization: Bearer <jwt>` |
+
+Guest is always `Authless-id`. For the logged-in shopper, Mealz expects your website to use **either** `user_id` **or** `Bearer`, never both, and never to switche between them from one page to another.
+
+Which logged-in mode to use is decided with Mealz before you begin integration:
+
+- **user id** — Mealz recognizes the shopper by the id you already use on your site (`Authorization: user_id …`).
+- **Bearer** — Mealz recognizes the shopper by the retailer JWT (`Authorization: Bearer …`), typically when Mealz needs to call your API (to push products to cart for example) using this token.
+
 ## Headers to send
 
 | Header | Value |
 |--------|--------|
-| `Authorization` **or** `Authless-id` | Logged-in: `user_id <user-token>`. Guest: an authless id from [Generate authless token](../integration-reference/pre-rendered-components#authless-user). Use **one** of these two headers per request. |
+| `Authorization` **or** `Authless-id` | **Exactly one** of the three rows described above. |
 | `Supplier-token` | The Base64 supplier token Mealz provided for this environment — store it in configuration, same idea as the API URL/version in [Configure the API](./configure-the-api) |
 | `Language-id` | Language code, for example `fr` or `fr-<your-retail-name>` |
 | `Session-id` | A stable unique id for the shopper session (for example a UUID) |
@@ -38,8 +55,12 @@ async function buildSsrHeaders() {
   };
 
   const userId = getLoggedInUserId(); // null / undefined when guest
+  // If your website uses bearers, use the line below instead
+  // const bearerToken = getLoggedInBearerToken()
   if (userId) {
     headers.Authorization = `user_id ${userId}`;
+    // If your website uses bearers, use the line below instead
+    // headers.Authorization = `Bearer ${bearerToken}`;
   } else {
     headers["Authless-id"] = await getOrCreateAuthlessId();
   }
