@@ -31,13 +31,14 @@ window.mealz.hook.setHookCallback(yourCallback);
 ```
 
 :::warning Changes without a page reload
-Most sites reload or navigate when the user picks another store or logs in/out. If yours does, pass the updated `store_id`, `Authorization`, or `Authless-id` on your next SSR requests. No client calls needed.
+Most sites reload or navigate when the user picks another store or logs in/out. If yours does, pass the updated `store_id` and exactly one shopper identity (`Authless-id`, `Authorization: user_id`, or `Authorization: Bearer`) on your next SSR requests. No client calls needed. Do not mix user-id and Bearer on the same site.
 
 You only need client-side updates when the page **stays open**:
 
 - **Store change:** `window.mealz.pos.load(storeId)`. See [window.mealz.pos](./customization/window-mealz#windowmealzpos).
-- **Login:** `window.mealz.user.loadWithExternalId(userId, forbidProfiling).subscribe()`
-- **Logout:** `window.mealz.user.reset()`, then `window.mealz.user.loadWithAuthlessId(authlessId)` if the user continues as a guest. See [Handle user login and logout](./set-up-and-usage/login-and-logout).
+- **Login (user-id mode):** `window.mealz.user.loadWithExternalId(userId, forbidProfiling).subscribe()`
+- **Login (Bearer mode):** `window.mealz.user.loadWithBearerToken(token, forbidProfiling)`
+- **Logout:** `window.mealz.user.loadWithAuthlessId(authlessId)` if the user continues as a guest — no `reset()`. See [Handle user login and logout](./set-up-and-usage/login-and-logout).
 :::
 
 ## 2. Remove leftover SDK (`webc-miam`) scripts

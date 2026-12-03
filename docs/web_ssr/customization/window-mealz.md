@@ -31,7 +31,7 @@ Use the same [mandatory HTTP headers](../integration-reference/pre-rendered-comp
 
 ### Client-side setup
 
-Send `setup-client-side: true` to fetch only the scripts for the current version, without the setup information, and complete the setup on the client. For example, use it when the `/v3/core` response must stay cacheable and cannot include user-specific headers. With this header, `Authorization`, `Authless-id`, and `Session-id` are optional. `Supplier-token` and `Language-id` stay required. Leave `store_id` off the URL when it would fragment the cache, and pass the store with `pos.load` after the scripts load.
+Send `setup-client-side: true` to fetch only the scripts for the current version, without the setup information, and complete the setup on the client. For example, use it when the `/v3/core` response must stay cacheable and cannot include user-specific headers. With this header, shopper identity (`Authless-id` or `Authorization` as `user_id` or `Bearer`) and `Session-id` are optional. `Supplier-token` and `Language-id` stay required. Leave `store_id` off the URL when it would fragment the cache, and pass the store with `pos.load` after the scripts load.
 
 ```
 GET https://MEALZ_SSR_API_URL/v3/core
@@ -184,7 +184,9 @@ Do not call both for the same update. Do not pass quantities or product ids: eac
     This method stays available in V3 for a [client-side setup](#client-side-setup) or a [login without a full page reload](../set-up-and-usage/login-and-logout#log-in).
   :::
 
-  For a login **without a full page reload**, call `loadWithExternalId`. If login triggers a navigation or reload, pass the updated `Authorization` header on the next SSR request instead.
+  For a login **without a full page reload** on a **user-id** site, call `loadWithExternalId`. If login triggers a navigation or reload, pass `Authorization: user_id <user-id>` on the next SSR request instead. Do not use this method on a site that authenticates logged-in shoppers with a Bearer.
+
+- `loadWithBearerToken: (token: string, forbidProfiling = false) => void`: Logged-in mode for sites that agreed with Mealz to use a retailer JWT (not `user_id`). Call it when you obtain the token, and again when you renew it. The same token does not refresh components. On logout without a reload, call `loadWithAuthlessId` — Mealz clears the Bearer. On the next SSR request, send `Authorization: Bearer <jwt>` while logged in. Mealz does not fetch or refresh this token itself. Do not mix this with `loadWithExternalId` on the same site.
 
 - `loadWithAuthlessId: (id, forbidProfiling = false) => void`: Notifies Mealz of a guest (authless) session.
   :::warning
@@ -193,7 +195,7 @@ Do not call both for the same update. Do not pass quantities or product ids: eac
     This method stays available in V3 for a [client-side setup](#client-side-setup) or a guest id change [without a full page reload](../set-up-and-usage/login-and-logout#log-out).
   :::
 
-  When the guest id changes **without a full page reload** (for example after logout), call `loadWithAuthlessId`. If the change triggers a navigation or reload, pass the updated `Authless-id` header on the next SSR request instead.
+  When the guest id changes **without a full page reload** (for example after logout), call `loadWithAuthlessId` alone — Mealz clears a logged-in session before storing the guest id. If the change triggers a navigation or reload, pass the updated `Authless-id` header on the next SSR request instead.
 
 - `loadSessionId: (sessionId: string) => void`: Informs Mealz of the browsing session your site already uses. Pass the same value you send as `Session-id` on your other SSR requests.
   :::note
@@ -202,7 +204,7 @@ Do not call both for the same update. Do not pass quantities or product ids: eac
     Call it after a [`GET /v3/core` with client-side setup](#client-side-setup), before any later SSR request. No session exists until this call, and those requests return 400 without it.
   :::
 
-- `reset: () => void`: Notify Mealz of a logout without page reload. See [Log out](../set-up-and-usage/login-and-logout#log-out).
+- `reset: () => null`: **Deprecated no-op.** After logout, call `loadWithAuthlessId` with the new guest id instead. See [Log out](../set-up-and-usage/login-and-logout#log-out).
 - `setLanguage: (lang: string) => void`: Sets the active language (ISO 639-1 or your custom language code).
   :::warning
     **Deprecated for page-load setup.** In V3, language is initialized from the `Language-id` header on your SSR requests. See [Migrating from V2 to V3](../migration-v2-v3) if you are upgrading.
