@@ -116,5 +116,5 @@ GET https://MEALZ_SSR_API_URL/API_VERSION/basket/merge-authless-basket?authless_
   - `store_id: string`: **_(Mandatory)_** the id of the store currently selected by the user
 
 :::info
-This route moves the basket from the authless id to the user id. Call it with the `Authorization: user_id` header, not `Authless-id`.
+This route moves the basket from the authless id to the logged-in shopper. Call it with the `Authorization` header of your site's logged-in mode (`user_id <user-id>` or `Bearer <jwt>`), not `Authless-id`.
 :::

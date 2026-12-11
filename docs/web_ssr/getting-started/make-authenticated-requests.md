@@ -20,7 +20,7 @@ Every SSR request that needs a shopper must carry **exactly one** identity. Do n
 | Logged-in, Mealz user id | Shopper is logged in | `Authorization: user_id <user-id>` |
 | Logged-in, retailer Bearer | Shopper is logged in | `Authorization: Bearer <jwt>` |
 
-Guest is always `Authless-id`. For the logged-in shopper, Mealz expects your website to use **either** `user_id` **or** `Bearer`, never both, and never to switche between them from one page to another.
+Guest is always `Authless-id`. For the logged-in shopper, Mealz expects your website to use **either** `user_id` **or** `Bearer`, never both, and never to switch between them from one page to another.
 
 Which logged-in mode to use is decided with Mealz before you begin integration:
 
@@ -68,6 +68,8 @@ async function buildSsrHeaders() {
   return headers;
 }
 ```
+
+On a Bearer site, read the shopper's JWT instead of the user id and send `Authorization: Bearer <jwt>`.
 
 As explained in [Authless user](../integration-reference/pre-rendered-components#authless-user), when there is no user id to pass, Mealz requires an authless id, that you should store to authenticate the guest user. Let's create a helper for that too :
 

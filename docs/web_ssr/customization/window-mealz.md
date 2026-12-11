@@ -45,11 +45,19 @@ GET https://MEALZ_SSR_API_URL/v3/core
 }
 ```
 
-The scripts start Mealz without a user or a session. Once `window.mealz` is available, complete the setup on the client:
+The scripts start Mealz without a user or a session. Once `window.mealz` is available, complete the setup on the client. Load exactly one shopper identity, using the logged-in mode your site agreed with Mealz:
 
 ```js
+// User-id mode
 if (userId) {
-  window.mealz.user.loadWithExternalId(userId, forbidProfiling);
+  window.mealz.user.loadWithExternalId(userId, forbidProfiling).subscribe();
+} else {
+  window.mealz.user.loadWithAuthlessId(authlessId, forbidProfiling);
+}
+
+// Bearer mode
+if (bearerToken) {
+  window.mealz.user.loadWithBearerToken(bearerToken, forbidProfiling);
 } else {
   window.mealz.user.loadWithAuthlessId(authlessId, forbidProfiling);
 }
@@ -204,7 +212,7 @@ Do not call both for the same update. Do not pass quantities or product ids: eac
     Call it after a [`GET /v3/core` with client-side setup](#client-side-setup), before any later SSR request. No session exists until this call, and those requests return 400 without it.
   :::
 
-- `reset: () => null`: **Deprecated no-op.** After logout, call `loadWithAuthlessId` with the new guest id instead. See [Log out](../set-up-and-usage/login-and-logout#log-out).
+- `reset: () => void`: **Deprecated no-op.** After logout, call `loadWithAuthlessId` with the new guest id instead. See [Log out](../set-up-and-usage/login-and-logout#log-out).
 - `setLanguage: (lang: string) => void`: Sets the active language (ISO 639-1 or your custom language code).
   :::warning
     **Deprecated for page-load setup.** In V3, language is initialized from the `Language-id` header on your SSR requests. See [Migrating from V2 to V3](../migrating-from-earlier-versions/migration-v2-v3) if you are upgrading.

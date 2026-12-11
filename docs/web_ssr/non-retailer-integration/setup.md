@@ -114,8 +114,11 @@ export class Mealz {
   }
 
   // Call this method from your app when the user logs out without a page reload
-  handleLogout() {
-    window.mealz.user.reset();
+  handleLogout(user) {
+    // ...
+    // generate the new authless-id via the route /generate-authless-token
+    // ...
+    window.mealz.user.loadWithAuthlessId(authlessId, !user.cookiesAccepted());
   }
 
   /////////////// HOOKS CALLBACK ///////////////
