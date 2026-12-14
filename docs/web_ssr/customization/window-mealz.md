@@ -87,7 +87,7 @@ props: {aString: 'foo bar', aNumber: 5}
     **Deprecated**, the analytics is initialized on startup
   :::
 
-- `attachRecipeCardShowTracking: (options) => { disconnect: () => void }` Attach viewport-based `recipe.show` tracking on a **custom** recipe card root (same rules as `mealz-recipe-card`: ≥80% visible for 1s, deduped until the user scrolls). See [Custom recipe card → recipe.show analytics](../main-features/recipe-card#custom-recipe-card-show-tracking).
+- `attachRecipeCardShowTracking: (options) => { disconnect: () => void }` Attach viewport-based `recipe.show` tracking on a **custom** recipe card root (same rules as `mealz-recipe-card`: ≥80% visible for 1s, deduped until the user scrolls). See [Analytics → Recipe card](../analytics#recipe-card) for how `recipe.show` is defined. If the page shows only custom cards and no Mealz component, load `window.mealz` first: see [Need to use window.mealz without a mealz component?](#need-to-use-windowmealz-without-a-mealz-component).
   :::note
     `options.element`: HTMLElement root to observe (e.g. card wrapper)
 
