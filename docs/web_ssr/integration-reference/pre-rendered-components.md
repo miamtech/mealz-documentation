@@ -55,9 +55,8 @@ Some informations are needed to display all of our components. In order to not h
 
 ```json
 {
-  "Authorization": "user_id <user-id>", // logged-in, user-id mode
-  "Authorization": "Bearer <jwt>", // logged-in, bearer mode
-  "Authless-id": "<authless-id>", // if "Authorization" is not provided
+  "Authorization": "user_id <user-id> | Bearer <access-token>", // logged-in, one mode per site
+  "Authless-id": "<authless-id>", // guest, instead of Authorization
   "Supplier-token": "<your-supplier-token>",
   "Language-id": "<your-language-id>",
   "Session-id": "<a-unique-id>",
@@ -69,7 +68,7 @@ Send **exactly one** shopper identity on each request: `Authless-id`, `Authoriza
 
 - **Authorization**: Logged-in shopper. Two formats exist, and a given site uses only one of them (chosen with Mealz, then kept for the whole integration):
   - `user_id <user-id>` — Mealz user id
-  - `Bearer <jwt>` — retailer access token
+  - `Bearer <access-token>` — retailer access token
   When the shopper is a guest, omit this header and send `Authless-id` instead.
 
 - **Authless-id**: Guest session. Mealz stores basket and events for a shopper who is not logged in, and can transfer that basket after login. Generate the id with the [Generate Authless Token](/docs/web_ssr/integration-reference/pre-rendered-components#authless-user) route. Do not send it on the same request as `Authorization`.

@@ -194,7 +194,7 @@ Do not call both for the same update. Do not pass quantities or product ids: eac
 
   For a login **without a full page reload** on a **user-id** site, call `loadWithExternalId`. If login triggers a navigation or reload, pass `Authorization: user_id <user-id>` on the next SSR request instead. Do not use this method on a site that authenticates logged-in shoppers with a Bearer.
 
-- `loadWithBearerToken: (token: string, forbidProfiling = false) => void`: Logged-in mode for sites that agreed with Mealz to use a retailer JWT (not `user_id`). Call it when you obtain the token, and again when you renew it. The same token does not refresh components. On logout without a reload, call `loadWithAuthlessId` — Mealz clears the Bearer. On the next SSR request, send `Authorization: Bearer <jwt>` while logged in. Mealz does not fetch or refresh this token itself. Do not mix this with `loadWithExternalId` on the same site.
+- `loadWithBearerToken: (token: string, forbidProfiling = false) => void`: Logged-in mode for sites that agreed with Mealz to use a retailer access token (not `user_id`). Call it when you obtain the token, and again when you renew it. The same token does not refresh components. On logout without a reload, call `loadWithAuthlessId` — Mealz clears the Bearer. On the next SSR request, send `Authorization: Bearer <access-token>` while logged in. Mealz does not fetch or refresh this token itself. Do not mix this with `loadWithExternalId` on the same site.
 
 - `loadWithAuthlessId: (id, forbidProfiling = false) => void`: Notifies Mealz of a guest (authless) session.
   :::warning

@@ -10,7 +10,7 @@ Mealz reads the current shopper from your [SSR request headers](../integration-r
 
 - Guest: `Authless-id`
 - Logged-in, user-id mode: `Authorization: user_id <user-id>`
-- Logged-in, Bearer mode: `Authorization: Bearer <jwt>`
+- Logged-in, Bearer mode: `Authorization: Bearer <access-token>`
 
 With those headers on the SSR request, **nothing else is required on page load**. Client methods exist only for when **the page stays open while the shopper changes** (see below). Use the method that matches the site's logged-in mode: `loadWithExternalId` for user-id, `loadWithBearerToken` for Bearer, and `loadWithAuthlessId` for guest.
 
@@ -49,7 +49,7 @@ The next SSR requests should send `Authorization: user_id <user-id>` instead of 
 window.mealz.user.loadWithBearerToken(token: string, forbidProfiling?: boolean);
 ```
 
-Call it when you obtain the retailer JWT, and again when you renew it. `forbidProfiling` is the same flag as for `loadWithExternalId`. The same token does not refresh components. The next SSR requests should send `Authorization: Bearer <jwt>` instead of `Authless-id`.
+Call it when you obtain the retailer access token, and again when you renew it. `forbidProfiling` is the same flag as for `loadWithExternalId`. The same token does not refresh components. The next SSR requests should send `Authorization: Bearer <access-token>` instead of `Authless-id`.
 
 See [HTTP request headers](../integration-reference/pre-rendered-components#http-request-headers).
 
@@ -68,8 +68,7 @@ export class Mealz {
 
 ### Log out
 
-If the user keeps browsing as a guest, generate a new authless id (see [Authless user](../integration-reference/pre-rendered-components#authless-user)) and pass it to 
-`loadWithAuthlessId`:
+If the user keeps browsing as a guest, generate a new authless id (see [Authless user](../integration-reference/pre-rendered-components#authless-user)) and pass it to `loadWithAuthlessId`:
 
 ```ts
 window.mealz.user.loadWithAuthlessId(authlessId: string, forbidProfiling?: boolean);
@@ -116,5 +115,5 @@ GET https://MEALZ_SSR_API_URL/API_VERSION/basket/merge-authless-basket?authless_
   - `store_id: string`: **_(Mandatory)_** the id of the store currently selected by the user
 
 :::info
-This route moves the basket from the authless id to the logged-in shopper. Call it with the `Authorization` header of your site's logged-in mode (`user_id <user-id>` or `Bearer <jwt>`), not `Authless-id`.
+This route moves the basket from the authless id to the logged-in shopper. Call it with the `Authorization` header of your site's logged-in mode (`user_id <user-id>` or `Bearer <access-token>`), not `Authless-id`.
 :::

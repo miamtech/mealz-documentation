@@ -18,14 +18,14 @@ Every SSR request that needs a shopper must carry **exactly one** identity. Do n
 |------|-----|--------|
 | Guest | Shopper is not logged in | `Authless-id: <authless-id>` |
 | Logged-in, Mealz user id | Shopper is logged in | `Authorization: user_id <user-id>` |
-| Logged-in, retailer Bearer | Shopper is logged in | `Authorization: Bearer <jwt>` |
+| Logged-in, retailer Bearer | Shopper is logged in | `Authorization: Bearer <access-token>` |
 
 Guest is always `Authless-id`. For the logged-in shopper, Mealz expects your website to use **either** `user_id` **or** `Bearer`, never both, and never to switch between them from one page to another.
 
 Which logged-in mode to use is decided with Mealz before you begin integration:
 
 - **user id** — Mealz recognizes the shopper by the id you already use on your site (`Authorization: user_id …`).
-- **Bearer** — Mealz recognizes the shopper by the retailer JWT (`Authorization: Bearer …`), typically when Mealz needs to call your API (to push products to cart for example) using this token.
+- **Bearer** — Mealz recognizes the shopper by the retailer access token (`Authorization: Bearer …`), typically when Mealz needs to call your API (to push products to cart for example) using this token.
 
 ## Headers to send
 
@@ -55,12 +55,8 @@ async function buildSsrHeaders() {
   };
 
   const userId = getLoggedInUserId(); // null / undefined when guest
-  // If your website uses bearers, use the line below instead
-  // const bearerToken = getLoggedInBearerToken()
   if (userId) {
     headers.Authorization = `user_id ${userId}`;
-    // If your website uses bearers, use the line below instead
-    // headers.Authorization = `Bearer ${bearerToken}`;
   } else {
     headers["Authless-id"] = await getOrCreateAuthlessId();
   }
@@ -69,7 +65,16 @@ async function buildSsrHeaders() {
 }
 ```
 
-On a Bearer site, read the shopper's JWT instead of the user id and send `Authorization: Bearer <jwt>`.
+On a Bearer site, read the shopper's retailer access token instead of the user id and replace the identity block above with:
+
+```ts
+const bearerToken = getLoggedInBearerToken(); // null / undefined when guest
+if (bearerToken) {
+  headers.Authorization = `Bearer ${bearerToken}`;
+} else {
+  headers["Authless-id"] = await getOrCreateAuthlessId();
+}
+```
 
 As explained in [Authless user](../integration-reference/pre-rendered-components#authless-user), when there is no user id to pass, Mealz requires an authless id, that you should store to authenticate the guest user. Let's create a helper for that too :
 
