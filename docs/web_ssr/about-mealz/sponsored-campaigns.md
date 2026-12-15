@@ -41,7 +41,7 @@ By default, every product given priority by a campaign displays a **"Sponsored"*
 The badge is displayed wherever Mealz shows products:
 
 - the product list of the recipe details;
-- the product replacement list, when a shopper swaps a product;
+- the product replacement list, when a shopper swaps a product.
 
 ## Advertising disclosure pop-up
 
