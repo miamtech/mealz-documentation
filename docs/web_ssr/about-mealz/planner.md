@@ -7,7 +7,7 @@ import ImageSideBySide from '@site/src/components/ImageSideBySide';
 
 # Planner
 
-The [planner](../integration-reference/planner) is a full-page flow that helps users build a weekly menu and push every recipe to the cart in one step. You embed a small **entry block** on a page such as the catalog home; it sends the user to a dedicated **current menu** page on your site when they start planning.
+The [planner](../integration-reference/meals-planner) is a full-page flow that helps users build a weekly menu and push every recipe to the cart in one step. You embed a small **entry block** on a page such as the catalog home; it sends the user to a dedicated **current menu** page on your site when they start planning.
 
 On the entry block, the user sets the number of guests and chooses how to start: from Mealz suggestions or from an empty menu.
 
@@ -127,4 +127,4 @@ imageMaxHeight="250px"
 />
 <br/>
 
-See [Planner](../integration-reference/planner) for SSR routes, routing configuration, and integration details.
+See [Meals planner](../integration-reference/meals-planner) for SSR routes, routing configuration, and integration details.
