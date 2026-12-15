@@ -6,13 +6,13 @@ sidebar_position: 11
 
 ## Global variables
 
-This library mainly uses global CSS variables for its style (mainly the colors). You can easily adapt the theme of the library to your website's design simply by overriding those variables.
+This library mainly uses global CSS variables for its style (mainly the colors). You can easily adapt the theme of the library to your website's design simply by setting the `--mealz-color-*` variables on `:root`.
 
 ```html
 <style>
-  :host {
-    --mealz-ds-color-primary: blue;
-    --mealz-ds-color-background-primary: #FCFCFC;
+  :root {
+    --mealz-color-primary: blue;
+    --mealz-color-background-primary: #FCFCFC;
 
     .mealz-ds-text {
       font-family: "Roboto";
@@ -20,6 +20,8 @@ This library mainly uses global CSS variables for its style (mainly the colors).
   }
 </style>
 ```
+
+> If your theme already uses the former `--miam-color-*` names, it keeps working: they are used as a fallback when the matching `--mealz-color-*` variable is not set. We recommend `--mealz-color-*` for any new theme.
 
 ## Component styles
 
