@@ -180,7 +180,7 @@ The tables below list removed methods and what to do instead. Where there is no 
 
 ### `window.mealz.features.*`
 
-The whole namespace was removed. In V1, these methods turned features on or off from JavaScript (`enableVideoRecipes`, `enableUserPreferences`, `enableTagsOnRecipes`, `collapseUnavailableProductsByDefault`, and so on). In V3, those behaviors are always available in the library. Per-client activation is handled through **feature flags** in our internal configuration instead. See [Versioning process](../about-mealz/versioning-process).
+The whole namespace was removed. In V1, these methods turned features on or off from JavaScript (`enableVideoRecipes`, `enableUserPreferences`, `enableTagsOnRecipes`, `collapseUnavailableProductsByDefault`, and so on). In V3, those behaviors are always available in the library. Per-client activation is handled through **feature flags** in our internal configuration instead. See [Feature flags](../customization/feature-flags).
 
 Two methods have no flag and no route:
 
