@@ -177,8 +177,10 @@ Do not put any personal data in the context.
 
 ### Overlay or push
 
-- `overlay` covers the page, which cannot be used until the drawer is closed.
-- `push` moves the page aside. The user can keep browsing it next to the assistant.
+- `overlay` opens the drawer over the page. The rest of the page has no backdrop and stays usable.
+- `push` moves the page aside, so that the drawer hides none of it.
+
+The page cannot be used while the drawer is open in two cases: on screens narrower than 450px, where the drawer takes the whole width, and over an open Mealz recipe or basket.
 
 ```js
 window.mealz.assistant.open({ mode: 'push', pushTarget: '#main-content' });
