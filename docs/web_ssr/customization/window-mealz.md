@@ -121,7 +121,11 @@ document.querySelector('#assistant-button').addEventListener('click', () => {
 :::
 
 :::info
-The assistant needs a logged-in user and a selected store. If one of them is missing, the drawer does not open and your [hook callback](../set-up-and-usage/hooks) is called instead.
+The assistant needs a logged-in user and a selected store. Before each opening, Mealz calls your [hook callback](../set-up-and-usage/hooks) with both states, and opens the drawer only if it returns `true`. For a logged-in user without a store, open your store selector and return `false`.
+
+If you return `true` without a store, your loader is called anyway: it has to handle that case, or return `null`.
+
+You can also hide your assistant buttons until a store is selected.
 :::
 
 If `open()` is called several times while the assistant is loading or answering, only the last `prompt` is sent.
