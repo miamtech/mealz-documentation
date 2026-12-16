@@ -88,6 +88,145 @@ props: {aString: 'foo bar', aNumber: 5}
     Call the returned `disconnect()` when the element is removed (virtual lists, SPA navigation).
   :::
 
+## window.mealz.assistant
+
+Opens the shopping assistant in a drawer, over any page where `window.mealz` is loaded.
+
+- `defineLoader: (loader: () => Promise<{ html: string; auth?: AssistantAuth } | null>) => void`: **Mandatory**, once per page. Gives Mealz the function that fetches the assistant. See [Provide the assistant](#provide-the-assistant).
+- `open: (options?) => void`: Opens the drawer. All the options are optional:
+  - `prompt: string`: a text sent to the assistant as if the user had typed it.
+  - `context: object`: where the user is on your website. See [Context](#assistant-context).
+  - `newSession: boolean`: `true` starts a new chat. By default, the current chat is resumed.
+  - `mode: 'overlay' | 'push'`: see [Overlay or push](#overlay-or-push). Defaults to `'overlay'`.
+  - `pushTarget: string`: a CSS selector, for the `push` mode only.
+- `close: () => void`: Hides the drawer. The chat is kept for the next `open()`.
+- `isOpen: () => boolean`: `true` while the drawer is displayed.
+
+```html
+<button id="assistant-button" type="button">Find a recipe with this butter</button>
+```
+
+```js
+// Once window.mealz is available
+document.querySelector('#assistant-button').addEventListener('click', () => {
+  window.mealz.assistant.open({
+    prompt: 'Find me a recipe with this butter',
+    context: { page: 'product', productId: '12', productName: 'Unsalted butter' },
+  });
+});
+```
+
+:::warning
+`window.mealz` must be available before you call these methods: see [Need to use window.mealz without a mealz component?](#need-to-use-windowmealz-without-a-mealz-component) for a page without any Mealz component.
+:::
+
+:::info
+The assistant needs a logged-in user and a selected store. If one of them is missing, the drawer does not open and your [hook callback](../set-up-and-usage/hooks) is called instead.
+:::
+
+If `open()` is called several times while the assistant is loading or answering, only the last `prompt` is sent.
+
+### Provide the assistant
+
+The loader is called at the first `open()`, then again only if it failed. It returns the HTML of the SSR route below, and the functions that read the user's credentials:
+
+```
+GET https://MEALZ_SSR_API_URL/v3/assistant?store_id=YOUR_STORE_ID
+```
+
+```js
+window.mealz.assistant.defineLoader(async () => {
+  const response = await fetch(`https://MEALZ_SSR_API_URL/v3/assistant?store_id=${storeId}`, { headers });
+  if (!response.ok) {
+    throw new Error(`Assistant: ${response.status}`);
+  }
+  return {
+    html: await response.text(),
+    auth: { getBearerToken: () => getUserAccessToken() },
+  };
+});
+```
+
+- `headers`: the same [mandatory HTTP headers](../integration-reference/pre-rendered-components#http-request-headers) as for any other Mealz SSR API request.
+- `auth.getBearerToken: () => string | Promise<string>`: the access token of the user. Called for every request to the assistant, so always return the current one.
+- `auth.getExtraHeaders: () => object | Promise<object>`: extra headers for the requests to the assistant, if we agreed on some with you.
+
+If the loader rejects, the drawer displays an error with a retry button. If it returns `null`, the drawer closes: use it when your website takes over, for example to open your store selector.
+
+### Context {#assistant-context}
+
+The context helps the assistant understand what the user is looking at. It is sent with every message, until the next `open()` replaces it or the user starts a new chat.
+
+| Field | Content | Maximum length |
+|---|---|---|
+| `page` | Type of page, for example `product` or `cart` | 50 |
+| `productId` | Id of the displayed product | 50 |
+| `recipeId` | Id of the displayed recipe | 50 |
+| `productName` | Name of the displayed product | 120 |
+| `source` | What the user clicked to open the assistant | 120 |
+
+All the fields are strings and optional. Unknown or empty fields are ignored, and longer texts are cut.
+
+:::warning
+Do not put any personal data in the context.
+:::
+
+### Overlay or push
+
+- `overlay` covers the page, which cannot be used until the drawer is closed.
+- `push` moves the page aside. The user can keep browsing it next to the assistant.
+
+```js
+window.mealz.assistant.open({ mode: 'push', pushTarget: '#main-content' });
+```
+
+`push` replaces the padding of the `pushTarget` element, or of the `body` by default, on the side of the drawer. Below 1024px wide, or over an open Mealz recipe or basket, the drawer opens in `overlay` mode.
+
+Elements with `position: fixed` do not move by themselves. While the page is pushed, `<html>` has the class `mealz-assistant-pushed` and the variable `--mealz-assistant-push-width`:
+
+```css
+.mealz-assistant-pushed .my-fixed-header {
+  right: var(--mealz-assistant-push-width);
+}
+```
+
+### Position and size
+
+Set these CSS variables on `.mealz-assistant-drawer`:
+
+| Variable | Default |
+|---|---|
+| `--mealz-drawer-top` | `0` |
+| `--mealz-drawer-right` | `0` |
+| `--mealz-drawer-bottom` | `auto` |
+| `--mealz-drawer-left` | `auto` |
+| `--mealz-drawer-width` | `650px` from 1024px wide, `450px` from 450px wide, `100%` below |
+| `--mealz-drawer-height` | `100%` |
+| `--mealz-drawer-border-radius` | `0` |
+| `--mealz-drawer-enter-transform` | `translateX(100%)`, start of the opening animation |
+
+The drawer is never wider than the screen.
+
+```css
+/* On the left */
+.mealz-assistant-drawer {
+  --mealz-drawer-left: 0;
+  --mealz-drawer-right: auto;
+  --mealz-drawer-enter-transform: translateX(-100%);
+}
+
+/* From the bottom on mobile */
+@media (max-width: 449px) {
+  .mealz-assistant-drawer {
+    --mealz-drawer-top: auto;
+    --mealz-drawer-bottom: 0;
+    --mealz-drawer-height: 90%;
+    --mealz-drawer-border-radius: 16px 16px 0 0;
+    --mealz-drawer-enter-transform: translateY(100%);
+  }
+}
+```
+
 ## window.mealz.basket
 - `basketIsReady$: Observable<boolean>`: Emits true when Mealz's basket has successfully loaded for the first time. Does not emit anything before or after that.
 - `initialize: () => void`: Fetch the first Basket early (before any action requires it on Mealz's side), so you can start the [basket-sync](../set-up-and-usage/basket-synchronization) earlier
