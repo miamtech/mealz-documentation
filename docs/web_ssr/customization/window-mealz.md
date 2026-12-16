@@ -188,7 +188,7 @@ The page cannot be used while the drawer is open in two cases: on screens narrow
 window.mealz.assistant.open({ mode: 'push', pushTarget: '#main-content' });
 ```
 
-`push` replaces the padding of the `pushTarget` element, or of the `body` by default, on the side of the drawer. Below 1024px wide, or over an open Mealz recipe or basket, the drawer opens in `overlay` mode.
+`push` replaces the padding of the `pushTarget` element, or of the `body` by default, on the side of the drawer. It needs at least 1024px left for the page beside the drawer: from 1674px wide with the default drawer of 650px, or 1424px with a drawer of 400px. With less room, or over an open Mealz recipe or basket, the drawer opens in `overlay` mode. This follows the width of the screen and of the drawer while it is open.
 
 Elements with `position: fixed` do not move by themselves. While the page is pushed, `<html>` has the class `mealz-assistant-pushed` and the variable `--mealz-assistant-push-width`:
 
@@ -208,14 +208,19 @@ Set these CSS variables on `.mealz-assistant-drawer`:
 | `--mealz-drawer-right` | `0` |
 | `--mealz-drawer-bottom` | `auto` |
 | `--mealz-drawer-left` | `auto` |
-| `--mealz-drawer-width` | `650px` from 1024px wide, `450px` from 450px wide, `100%` below |
+| `--mealz-drawer-width` | `650px` from 1024px wide, `450px` from 450px wide. Below, the drawer always takes the whole width |
 | `--mealz-drawer-height` | `100%` |
 | `--mealz-drawer-border-radius` | `0` |
 | `--mealz-drawer-enter-transform` | `translateX(100%)`, start of the opening animation |
 
-The drawer is never wider than the screen.
+The drawer is never wider than the screen. A narrower drawer takes less room on the page, and keeps `push` on smaller screens: from 1424px wide with `400px`. Do not go under `375px`.
 
 ```css
+/* Narrower */
+.mealz-assistant-drawer {
+  --mealz-drawer-width: 400px;
+}
+
 /* On the left */
 .mealz-assistant-drawer {
   --mealz-drawer-left: 0;
