@@ -25,7 +25,7 @@ This library mainly uses global CSS variables for its style (mainly the colors).
 
 ## Component styles
 
-For any other change in style you want to make, we recommend overriding directly our components' CSS class in you own CSS. You can override style classes of our components like below.
+For any other change in style you want to make, we recommend overriding directly our components' CSS class in your own CSS. You can override style classes of our components like below.
 
 ```html
 <style>
