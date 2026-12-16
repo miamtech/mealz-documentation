@@ -180,7 +180,7 @@ Do not put any personal data in the context.
 - `overlay` opens the drawer over the page. The rest of the page has no backdrop and stays usable.
 - `push` moves the page aside, so that the drawer hides none of it.
 
-When the shopper changes page with the drawer open, it opens again on the next page of the same tab, with the same chat and layout, as soon as you call `defineLoader` there. The `context` is not kept, because it described the previous page. To keep the drawer closed on a page, call `close()` after `defineLoader`.
+When the shopper changes page with the drawer open, it opens again on the next page of the same tab, with the same chat and layout, once you call `defineLoader` there and the shopper is logged in with a store. The `context` is not kept, because it described the previous page. To keep the drawer closed on a page, call `close()` after `defineLoader`.
 
 The page cannot be used while the drawer is open in two cases: on screens narrower than 450px, where the drawer takes the whole width, and over an open Mealz recipe or basket.
 
@@ -197,6 +197,8 @@ Elements with `position: fixed` do not move by themselves. While the page is pus
   right: var(--mealz-assistant-push-width);
 }
 ```
+
+With a drawer on the left, use `left` instead of `right`.
 
 ### Position and size
 
