@@ -19,9 +19,15 @@ Some of the events listed in this section have not yet been implemented. Refer t
 - `recipe.show`
   - *recipe_id*
   - *category_id (Optional)*: ID of the catalog category the recipe is in
+  - *index (Optional)*: Position of the recipe in the list it is shown in (collection, category, search results, suggestions), starting at 0; it goes on across "load more" pages
+  - *package_position (Optional)*: Position of the recipe's collection on the meals space home, starting at 0 (empty collections are not counted)
+  - *search_term (Optional)*: Set when the recipe is shown after a Mealz search
 - `recipe.display`
   - *recipe_id*
   - *category_id (Optional)*: ID of the catalog category the recipe is in
+  - *index (Optional)*: Position of the recipe in the list it is shown in (collection, category, search results, suggestions), starting at 0; it goes on across "load more" pages
+  - *package_position (Optional)*: Position of the recipe's collection on the meals space home, starting at 0 (empty collections are not counted)
+  - *search_term (Optional)*: Set when the recipe is shown after a Mealz search
 - `recipe.shopping.display`
   - *recipe_id*
 - `recipe.cooking.display`
@@ -74,6 +80,7 @@ Some of the events listed in this section have not yet been implemented. Refer t
 
 - `category.show`
   - *category_id*
+  - *package_position (Optional)*: Position of the collection on the meals space home, starting at 0 (empty collections are not counted)
 - `category.display`
   - *category_id*
 - `category.back`
