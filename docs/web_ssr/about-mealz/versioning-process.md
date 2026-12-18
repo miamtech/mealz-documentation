@@ -50,6 +50,8 @@ Every change to the Mealz SSR API or Lit components falls into one of three case
 
 **Impact on your integration:** nothing changes on your pages until you request the feature. After it is enabled for your supplier token, the new behaviour appears without a surprise rollout to everyone else.
 
+The flags available today are listed in [Feature flags](../customization/feature-flags).
+
 ## Related pages
 
 - [Configure the API](../getting-started/configure-the-api): practical tip for `API_VERSION`
