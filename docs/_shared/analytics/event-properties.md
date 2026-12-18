@@ -159,6 +159,7 @@ Some of the events listed in this section have not yet been implemented. Refer t
   - *old_item_ean (Optional)*
   - *search_term (Optional)*
   - *recipe_id (Optional)*
+  - *index (Optional)*: Position of the selected item in the displayed list, starting at 0
 - `entry.ignore`
   - *entry_name*: Name of the basket entry
   - *item_id*: Mealz's item id
@@ -180,7 +181,17 @@ Some of the events listed in this section have not yet been implemented. Refer t
 ### Item selector
 
 - `item-selector.display`
-  - *none*
+  - *entry_name*: Name of the basket entry to replace
+  - *items_count*: Total number of items in the displayed list, across all batches
+  - *recipe_id (Optional)*
+  - *item_ean (Optional)*: EAN of the item currently selected for the entry
+  - *status (Optional)*: Status of the entry (initial, active, ignored, ...)
+  - *index (Optional)*: Position of the batch's first item in the list, starting at 0 (one event per batch of 20 items)
+  - *search_term (Optional)*: Set when the event is sent again after a search
+  - *item_ids (Optional)*: Mealz's item ids of the batch, comma-separated
+  - *item_ext_ids (Optional)*: Client item ids of the batch, comma-separated
+  - *item_eans (Optional)*: EANs of the batch, comma-separated
+  - *item_base_prices (Optional)*: Unit prices of the batch, comma-separated
 - `item-selector.back`
   - *none*
 - `item-selector.search`
