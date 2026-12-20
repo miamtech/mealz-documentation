@@ -9,7 +9,7 @@ You should now have a recipe card loading through the SSR API with styles and ba
 ## Add more features
 
 - [Recipe catalog](../integration-reference/recipe-catalog): browsable recipes on your site ([product overview](../about-mealz/recipe-catalog))
-- [Meals planner](../integration-reference/meals-planner): weekly menu flow ([product overview](../about-mealz/meals-planner))
+- [Meals planner](../integration-reference/meals-planner): weekly menu flow ([product overview](../about-mealz/planner))
 - [Recipe tags](../integration-reference/recipe-tags): reminders on the cart page ([product overview](../about-mealz/recipe-reminders))
 - [Styling](../styling) and [Customization](../category/customization-and-optional-features)
 
@@ -20,7 +20,7 @@ Use [Migrating from V2 to V3](../migrating-from-earlier-versions/migration-v2-v3
 ## Checklist before going live
 
 - [ ] Styles load on every page that shows a Mealz component
-- [ ] Recipe cards render for logged-in and guest users (correct `Authorization` / `Authless-id`)
+- [ ] Recipe cards render for logged-in and guest shoppers (exactly one of `Authless-id`, `Authorization: user_id`, or `Authorization: Bearer`, and the same logged-in mode on every page)
 - [ ] Basket synchronization updates your cart when shoppers add or remove products from Mealz
 - [ ] Hooks send shoppers to store selection or login when required
 - [ ] Login and logout keep Mealz in sync when the page does not fully reload

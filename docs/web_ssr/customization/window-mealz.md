@@ -31,7 +31,7 @@ Use the same [mandatory HTTP headers](../integration-reference/pre-rendered-comp
 
 ### Client-side setup
 
-Send `setup-client-side: true` to fetch only the scripts for the current version, without the setup information, and complete the setup on the client. For example, use it when the `/v3/core` response must stay cacheable and cannot include user-specific headers. With this header, `Authorization`, `Authless-id`, and `Session-id` are optional. `Supplier-token` and `Language-id` stay required. Leave `store_id` off the URL when it would fragment the cache, and pass the store with `pos.load` after the scripts load.
+Send `setup-client-side: true` to fetch only the scripts for the current version, without the setup information, and complete the setup on the client. For example, use it when the `/v3/core` response must stay cacheable and cannot include user-specific headers. With this header, shopper identity (`Authless-id` or `Authorization` as `user_id` or `Bearer`) and `Session-id` are optional. `Supplier-token` and `Language-id` stay required. Leave `store_id` off the URL when it would fragment the cache, and pass the store with `pos.load` after the scripts load.
 
 ```
 GET https://MEALZ_SSR_API_URL/v3/core
@@ -45,11 +45,19 @@ GET https://MEALZ_SSR_API_URL/v3/core
 }
 ```
 
-The scripts start Mealz without a user or a session. Once `window.mealz` is available, complete the setup on the client:
+The scripts start Mealz without a user or a session. Once `window.mealz` is available, complete the setup on the client. Load exactly one shopper identity, using the logged-in mode your site agreed with Mealz:
 
 ```js
+// User-id mode
 if (userId) {
-  window.mealz.user.loadWithExternalId(userId, forbidProfiling);
+  window.mealz.user.loadWithExternalId(userId, forbidProfiling).subscribe();
+} else {
+  window.mealz.user.loadWithAuthlessId(authlessId, forbidProfiling);
+}
+
+// Bearer mode
+if (bearerToken) {
+  window.mealz.user.loadWithBearerToken(bearerToken, forbidProfiling);
 } else {
   window.mealz.user.loadWithAuthlessId(authlessId, forbidProfiling);
 }
@@ -79,7 +87,7 @@ props: {aString: 'foo bar', aNumber: 5}
     **Deprecated**, the analytics is initialized on startup
   :::
 
-- `attachRecipeCardShowTracking: (options) => { disconnect: () => void }` Attach viewport-based `recipe.show` tracking on a **custom** recipe card root (same rules as `mealz-recipe-card`: ≥80% visible for 1s, deduped until the user scrolls). See [Custom recipe card → recipe.show analytics](../main-features/recipe-card#custom-recipe-card-show-tracking).
+- `attachRecipeCardShowTracking: (options) => { disconnect: () => void }` Attach viewport-based `recipe.show` tracking on a **custom** recipe card root (same rules as `mealz-recipe-card`: ≥80% visible for 1s, deduped until the user scrolls). See [Analytics → Recipe card](../analytics#recipe-card) for how `recipe.show` is defined. If the page shows only custom cards and no Mealz component, load `window.mealz` first: see [Need to use window.mealz without a mealz component?](#need-to-use-windowmealz-without-a-mealz-component).
   :::note
     `options.element`: HTMLElement root to observe (e.g. card wrapper)
 
@@ -109,6 +117,23 @@ See [basket synchronization](../set-up-and-usage/basket-synchronization)
 - `defineRemoveProductsFromCart: (removeProductsFromCart: (products: ComparableProduct[]) => void) => void`: The callback parameter is called when Mealz's basket removes some products to update the user's cart accordingly
 - `retailerBasketChanged: (comparableProducts: ComparableProduct[]) => void`: Call to notify Mealz that the user's cart has been updated
 - `handlePayment: (total: number) => void`: Call to notify Mealz that the user's cart was paid. Mealz then refreshes the groceries-list and basket for the next user's cart
+
+## window.mealz.basketSyncV2
+
+Use these methods when Mealz should reload its own basket after a change in your cart, and you do not send the cart lines. Call **one** method per update.
+
+- `notifyRetailerCartChanged: () => void`: The cart changed and still has items. Recipe pages, the recipe drawer, and the basket preview refetch the Mealz basket.
+- `notifyRetailerCartEmptied: () => void`: The cart was emptied (clear cart, remove all). Mealz resets its basket and shows recipes as ready to add. Components that mount later on the same page still receive it. After a full reload, call the method again once `window.mealz.basketSyncV2` exists.
+
+```ts
+window.mealz.basketSyncV2.notifyRetailerCartChanged();
+window.mealz.basketSyncV2.notifyRetailerCartEmptied();
+```
+
+Do not call both for the same update. Do not pass quantities or product ids: each Mealz component refetches what it displays.
+
+`basketSync.retailerBasketChanged(products)` remains the method that sends your cart lines. Use that when you synchronize by pushing the cart contents. Use `basketSyncV2` when Mealz already knows its basket and only needs to know that your cart changed.
+
 ## window.mealz.hook
 - `setHookCallback(callback: (isLogged, isStoreValid) => boolean) => void`: [Set up hook callback](../set-up-and-usage/hooks)
 - `setForcePosCallback: (callback: (posExtId: string) => boolean) => void`: [Receiving baskets from affiliated websites](./affiliated-websites)
@@ -167,7 +192,9 @@ See [basket synchronization](../set-up-and-usage/basket-synchronization)
     This method stays available in V3 for a [client-side setup](#client-side-setup) or a [login without a full page reload](../set-up-and-usage/login-and-logout#log-in).
   :::
 
-  For a login **without a full page reload**, call `loadWithExternalId`. If login triggers a navigation or reload, pass the updated `Authorization` header on the next SSR request instead.
+  For a login **without a full page reload** on a **user-id** site, call `loadWithExternalId`. If login triggers a navigation or reload, pass `Authorization: user_id <user-id>` on the next SSR request instead. Do not use this method on a site that authenticates logged-in shoppers with a Bearer.
+
+- `loadWithBearerToken: (token: string, forbidProfiling = false) => void`: Logged-in mode for sites that agreed with Mealz to use a retailer access token (not `user_id`). Call it when you obtain the token, and again when you renew it. The same token does not refresh components. On logout without a reload, call `loadWithAuthlessId` — Mealz clears the Bearer. On the next SSR request, send `Authorization: Bearer <access-token>` while logged in. Mealz does not fetch or refresh this token itself. Do not mix this with `loadWithExternalId` on the same site.
 
 - `loadWithAuthlessId: (id, forbidProfiling = false) => void`: Notifies Mealz of a guest (authless) session.
   :::warning
@@ -176,7 +203,7 @@ See [basket synchronization](../set-up-and-usage/basket-synchronization)
     This method stays available in V3 for a [client-side setup](#client-side-setup) or a guest id change [without a full page reload](../set-up-and-usage/login-and-logout#log-out).
   :::
 
-  When the guest id changes **without a full page reload** (for example after logout), call `loadWithAuthlessId`. If the change triggers a navigation or reload, pass the updated `Authless-id` header on the next SSR request instead.
+  When the guest id changes **without a full page reload** (for example after logout), call `loadWithAuthlessId` alone — Mealz clears a logged-in session before storing the guest id. If the change triggers a navigation or reload, pass the updated `Authless-id` header on the next SSR request instead.
 
 - `loadSessionId: (sessionId: string) => void`: Informs Mealz of the browsing session your site already uses. Pass the same value you send as `Session-id` on your other SSR requests.
   :::note
@@ -185,7 +212,7 @@ See [basket synchronization](../set-up-and-usage/basket-synchronization)
     Call it after a [`GET /v3/core` with client-side setup](#client-side-setup), before any later SSR request. No session exists until this call, and those requests return 400 without it.
   :::
 
-- `reset: () => void`: Notify Mealz of a logout without page reload. See [Log out](../set-up-and-usage/login-and-logout#log-out).
+- `reset: () => void`: **Deprecated no-op.** After logout, call `loadWithAuthlessId` with the new guest id instead. See [Log out](../set-up-and-usage/login-and-logout#log-out).
 - `setLanguage: (lang: string) => void`: Sets the active language (ISO 639-1 or your custom language code).
   :::warning
     **Deprecated for page-load setup.** In V3, language is initialized from the `Language-id` header on your SSR requests. See [Migrating from V2 to V3](../migrating-from-earlier-versions/migration-v2-v3) if you are upgrading.

@@ -105,7 +105,7 @@ GET https://MEALZ_SSR_API_URL/API_VERSION/catalog
   **_(Optional)_** Select the variant for the display of the cards in the catalog. Default is 1, available values are 1, 2 and 3 (see [here](/docs/web_ssr/integration-reference/recipe-card#display-variants) for examples)
 
   - `planner_entry_variant: number = 3`:
-  **_(Optional)_** Select the layout for the embedded planner entry block on the catalog home. The default is 3; available values are 1, 2, and 3 (see below for examples). On the standalone [`/planner/entry`](/docs/web_ssr/integration-reference/planner#entry-component-embed) route, use the `variant` query parameter instead.
+  **_(Optional)_** Select the layout for the embedded planner entry block on the catalog home. The default is 3; available values are 1, 2, and 3 (see below for examples). On the standalone [`/planner/entry`](./meals-planner#entry-component-embed) route, use the `variant` query parameter instead.
 
 ### Example :
 
@@ -119,7 +119,7 @@ GET https://MEALZ_SSR_API_URL/API_VERSION/catalog?store_id=max_recipes_per_categ
 
 ### Planner entry variants
 
-The catalog home embeds a **planner entry** block (see [Planner](./planner)). Use `planner_entry_variant` to choose its layout.
+The catalog home embeds a **planner entry** block (see [Meals planner](./meals-planner)). Use `planner_entry_variant` to choose its layout.
 
 **Variant 1** — hero layout starting from Mealz's weekly selection:
 ![Planner entry variant 1](https://storage.googleapis.com/assets.miam.tech/kmm_documentation/web/v3/examples/plannerEntryVariant1.png "Planner entry variant 1")
