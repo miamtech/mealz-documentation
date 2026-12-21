@@ -6,56 +6,30 @@ sidebar_position: 7
 
 The shopping assistant is a chat that helps the shopper find recipes and products, and fill their cart. It opens in a drawer, over any page where `window.mealz` is loaded.
 
-## window.mealz.assistant
-
-- `defineLoader: (loader: () => Promise<{ html: string; auth?: AssistantAuth } | null>) => void`: **Mandatory**, once per page. Gives Mealz the function that fetches the assistant. See [Provide the assistant](#provide-the-assistant).
-- `open: (options?) => void`: Opens the drawer. All the options are optional:
-  - `prompt: string`: a text sent to the assistant as if the user had typed it.
-  - `context: object`: where the user is on your website. See [Context](#assistant-context).
-  - `newSession: boolean`: `true` starts a new chat. By default, the current chat is resumed.
-  - `mode: 'overlay' | 'push'`: see [Overlay or push](#overlay-or-push). Defaults to `'overlay'`.
-  - `pushTarget: string`: a CSS selector, for the `push` mode only.
-- `close: () => void`: Hides the drawer. The chat is kept for the next `open()`.
-- `isOpen: () => boolean`: `true` while the drawer is displayed.
-
-```html
-<button id="assistant-button" type="button">Find a recipe with this butter</button>
-```
-
-```js
-// Once window.mealz is available
-document.querySelector('#assistant-button').addEventListener('click', () => {
-  window.mealz.assistant.open({
-    prompt: 'Find me a recipe with this butter',
-    context: { page: 'product', productId: '12', productName: 'Unsalted butter' },
-  });
-});
-```
-
 :::warning
-`window.mealz` must be available before you call these methods: see [Need to use window.mealz without a mealz component?](../customization/window-mealz#need-to-use-windowmealz-without-a-mealz-component) for a page without any Mealz component.
+`window.mealz` must be available before you call the methods of `window.mealz.assistant`: see [Need to use window.mealz without a mealz component?](../customization/window-mealz#need-to-use-windowmealz-without-a-mealz-component) for a page without any Mealz component.
 :::
 
 :::info
 The assistant needs a logged-in user and a selected store. Before each opening, Mealz calls your [hook callback](../set-up-and-usage/hooks) with both states, and opens the drawer only if it returns `true`. For a logged-in user without a store, open your store selector and return `false`.
 
-If you return `true` without a store, your loader is called anyway: it has to handle that case, or return `null`.
+If you return `true` without a store, your fetching method is called anyway: it has to handle that case, or return `null`.
 
 You can also hide your assistant buttons until a store is selected.
 :::
 
-If `open()` is called several times while the assistant is loading or answering, only the last `prompt` is sent.
+## Fetch the assistant
 
-### Provide the assistant
+### Create the fetching method
 
-The loader is called at the first `open()`, then again only if it failed. It returns the HTML of the SSR route below, and the functions that read the user's credentials:
+The fetching method returns the HTML of the SSR route below, and the functions that read the user's credentials:
 
 ```
 GET https://MEALZ_SSR_API_URL/v3/assistant?store_id=YOUR_STORE_ID
 ```
 
 ```js
-window.mealz.assistant.defineLoader(async () => {
+async function fetchMealzAssistant() {
   const response = await fetch(`https://MEALZ_SSR_API_URL/v3/assistant?store_id=${storeId}`, { headers });
   if (!response.ok) {
     throw new Error(`Assistant: ${response.status}`);
@@ -64,14 +38,14 @@ window.mealz.assistant.defineLoader(async () => {
     html: await response.text(),
     auth: { getBearerToken: () => getUserAccessToken() },
   };
-});
+}
 ```
 
 - `headers`: the same [mandatory HTTP headers](pre-rendered-components#http-request-headers) as for any other Mealz SSR API request.
 - `auth.getBearerToken: () => string | Promise<string>`: the access token of the user. Called for every request to the assistant, so always return the current one.
 - `auth.getExtraHeaders: () => object | Promise<object>`: extra headers for the requests to the assistant, if we agreed on some with you.
 
-If the loader rejects, the drawer displays an error with a retry button. If it returns `null`, the drawer closes: use it when your website takes over, for example to open your store selector.
+If the method rejects, the drawer displays an error with a retry button. If it returns `null`, the drawer closes: use it when your website takes over, for example to open your store selector.
 
 Load the assistant stylesheets in your page `<head>`, like for any other Mealz component (see [Fetching the components stylesheets](fetching-style)). The `/styles` route does not include them:
 
@@ -79,7 +53,48 @@ Load the assistant stylesheets in your page `<head>`, like for any other Mealz c
 GET https://MEALZ_SSR_API_URL/v3/styles/assistant
 ```
 
-### Context {#assistant-context}
+### Pass the fetching method with defineLoader
+
+`defineLoader: (loader: () => Promise<{ html: string; auth?: AssistantAuth } | null>) => void`
+
+**Mandatory**, once on every page where the assistant can open:
+
+```js
+window.mealz.assistant.defineLoader(fetchMealzAssistant);
+```
+
+Mealz calls the fetching method at the first `open()`, then again only if it failed.
+
+## Interact with the assistant
+
+### Open
+
+`open: (options?) => void` opens the drawer. All the options are optional:
+
+- `prompt: string`: a text sent to the assistant as if the user had typed it.
+- `context: object`: where the user is on your website. See [Context](#assistant-context).
+- `newSession: boolean`: `true` starts a new chat. By default, the current chat is resumed.
+- `mode: 'overlay' | 'push'`: see [Overlay or push](#overlay-or-push). Defaults to `'overlay'`.
+- `pushTarget: string`: a CSS selector, for the `push` mode only.
+
+```html
+<button id="assistant-button" type="button">Find a recipe with this butter</button>
+```
+
+```js
+document.querySelector('#assistant-button').addEventListener('click', () => {
+  window.mealz.assistant.open({
+    prompt: 'Find me a recipe with this butter',
+    context: { page: 'product', productId: '12', productName: 'Unsalted butter' },
+  });
+});
+```
+
+If `open()` is called several times while the assistant is loading or answering, only the last `prompt` is sent.
+
+When the shopper changes page with the drawer open, it opens again on the next page of the same tab, with the same chat and layout, once you call `defineLoader` there and the shopper is logged in with a store. The `context` is not kept, because it described the previous page. To keep the drawer closed on a page, call `close()` after `defineLoader`.
+
+#### Context {#assistant-context}
 
 The context helps the assistant understand what the user is looking at. It is sent with every message, until the next `open()` replaces it or the user starts a new chat.
 
@@ -97,12 +112,10 @@ All the fields are strings and optional. Unknown or empty fields are ignored, an
 Do not put any personal data in the context.
 :::
 
-### Overlay or push
+#### Overlay or push
 
 - `overlay` opens the drawer over the page. The rest of the page has no backdrop and stays usable.
 - `push` moves the page aside, so that the drawer hides none of it.
-
-When the shopper changes page with the drawer open, it opens again on the next page of the same tab, with the same chat and layout, once you call `defineLoader` there and the shopper is logged in with a store. The `context` is not kept, because it described the previous page. To keep the drawer closed on a page, call `close()` after `defineLoader`.
 
 The page cannot be used while the drawer is open in two cases: on screens narrower than 450px, where the drawer takes the whole width, and over an open Mealz recipe or basket.
 
@@ -122,7 +135,15 @@ Elements with `position: fixed` do not move by themselves. While the page is pus
 
 With a drawer on the left, use `left` instead of `right`.
 
-### Position and size
+### Close
+
+`close: () => void` hides the drawer. The chat is kept for the next `open()`.
+
+### isOpen
+
+`isOpen: () => boolean` returns `true` while the drawer is displayed.
+
+## Position and size
 
 Set these CSS variables on `.mealz-assistant-drawer`:
 
