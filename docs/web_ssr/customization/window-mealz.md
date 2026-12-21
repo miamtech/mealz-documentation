@@ -89,7 +89,14 @@ props: {aString: 'foo bar', aNumber: 5}
   :::
 
 ## window.mealz.assistant
-See [Shopping assistant](../integration-reference/shopping-assistant)
+Opens the shopping assistant in a drawer. See [Shopping assistant](../integration-reference/shopping-assistant) for the full integration.
+- `defineLoader: (loader: () => Promise<{ html: string; auth?: AssistantAuth } | null>) => void`: **Mandatory**, once per page. Gives Mealz the method that fetches the assistant. See [Fetch the assistant](../integration-reference/shopping-assistant#fetch-the-assistant).
+- `open: (options?) => void`: Opens the drawer, with an optional prompt, context and layout. See [Open](../integration-reference/shopping-assistant#open).
+- `close: () => void`: Hides the drawer. The chat is kept for the next `open()`.
+- `isOpen: () => boolean`: `true` while the drawer is displayed.
+  :::info
+    The assistant needs a logged-in user and a selected store: Mealz calls your [hook callback](../set-up-and-usage/hooks) before each opening.
+  :::
 
 ## window.mealz.basket
 - `basketIsReady$: Observable<boolean>`: Emits true when Mealz's basket has successfully loaded for the first time. Does not emit anything before or after that.
