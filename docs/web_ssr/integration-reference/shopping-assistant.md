@@ -73,6 +73,12 @@ window.mealz.assistant.defineLoader(async () => {
 
 If the loader rejects, the drawer displays an error with a retry button. If it returns `null`, the drawer closes: use it when your website takes over, for example to open your store selector.
 
+Load the assistant stylesheets in your page `<head>`, like for any other Mealz component (see [Fetching the components stylesheets](fetching-style)). The `/styles` route does not include them:
+
+```
+GET https://MEALZ_SSR_API_URL/v3/styles/assistant
+```
+
 ### Context {#assistant-context}
 
 The context helps the assistant understand what the user is looking at. It is sent with every message, until the next `open()` replaces it or the user starts a new chat.
