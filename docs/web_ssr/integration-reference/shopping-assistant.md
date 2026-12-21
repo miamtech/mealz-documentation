@@ -8,8 +8,6 @@ The shopping assistant is a chat that helps the shopper find recipes and product
 
 ## window.mealz.assistant
 
-Opens the shopping assistant in a drawer, over any page where `window.mealz` is loaded.
-
 - `defineLoader: (loader: () => Promise<{ html: string; auth?: AssistantAuth } | null>) => void`: **Mandatory**, once per page. Gives Mealz the function that fetches the assistant. See [Provide the assistant](#provide-the-assistant).
 - `open: (options?) => void`: Opens the drawer. All the options are optional:
   - `prompt: string`: a text sent to the assistant as if the user had typed it.
