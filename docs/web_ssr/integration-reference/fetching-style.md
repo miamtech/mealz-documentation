@@ -63,6 +63,11 @@ GET https://MEALZ_SSR_API_URL/API_VERSION/styles/catalog
   Since the catalog displays recipe-cards, **it contains the CSS for the recipe-cards as well**
 :::
 
+The following route will fetch all CSS **for displaying the [shopping assistant](shopping-assistant)**. It is not included in `/styles`:
+```
+GET https://MEALZ_SSR_API_URL/API_VERSION/styles/assistant
+```
+
 #### If you want to be even more specific:
 
 The following route will fetch all CSS **for displaying the catalog's home page only**:

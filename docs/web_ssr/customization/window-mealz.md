@@ -88,6 +88,9 @@ props: {aString: 'foo bar', aNumber: 5}
     Call the returned `disconnect()` when the element is removed (virtual lists, SPA navigation).
   :::
 
+## window.mealz.assistant
+See [Shopping assistant](../integration-reference/shopping-assistant)
+
 ## window.mealz.basket
 - `basketIsReady$: Observable<boolean>`: Emits true when Mealz's basket has successfully loaded for the first time. Does not emit anything before or after that.
 - `initialize: () => void`: Fetch the first Basket early (before any action requires it on Mealz's side), so you can start the [basket-sync](../set-up-and-usage/basket-synchronization) earlier
