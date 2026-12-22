@@ -153,19 +153,14 @@ See [Internationalisation](/docs/web_ssr/customization/internationalization) for
 
 ## Fetching multiple recipe cards at once
 
-For performance purposes, we have created another route for the recipe-cards that you can call to fetch multiple cards at once. Whereas the single card route has multiple "modes" (with a recipeId or with the surrounding products Ids), this route is only intended to be used with surrounding products ids.
+For performance purposes, we have created another route for the recipe-cards that you can call to fetch multiple cards at once. Like the single card route, each card is either suggested from the surrounding products ids or imposed with a recipe id, and both kinds can be mixed in one call: a whole shelf takes a single request.
 
 The base url for the multiple recipe cards route is the following:
 ```
 POST https://MEALZ_SSR_API_URL/API_VERSION/recipe-card/multiple
 ```
 
-- Parameters :
-  - `contexts: object[]`:
-  **_(Mandatory)_** An array of contexts, each containing productIds and position that will be used to fetch recipe suggestion
-    - `productIds: string[]`: Array of 2 products IDs around the place where you want to put the recipe card
-    - `position: number`: A unique identifier that helps match each recipe card with its corresponding position in your display 
-
+- Query parameters :
   - `store_id: string`:
   **_(Recommended)_** We need your store ID to display the price of the recipe, so ideally it should be passed if the user has chosen a store
 
@@ -178,16 +173,13 @@ POST https://MEALZ_SSR_API_URL/API_VERSION/recipe-card/multiple
   - `serves: number`
   **_(Optional)_** Override the default number of guests set for the recipe
 
-  - `categoryId: string`:
-  **_(Optional)_** Category ID to filter recipes by category
+  - `allow_default: boolean = true`:
+  **_(Optional)_** Same as the single card route: when `true` (default), a position without a recipe gets a generic "Discover our catalog" redirect card. Set to `false` to suppress this fallback.
 
-  - `keyword: string`:
-  **_(Optional)_** Search keyword to filter recipes by specific terms
-
-  
+- Body :
 
 :::important
-  This request is a POST, because the data of the product-ids we need is a little too complex to pass via queryParams, and as such it is more practical to pass them via the body.
+  This request is a POST, because the contexts are a little too complex to pass via queryParams, and as such it is more practical to pass them via the body.
 :::
 
 The expected format for the body is as follow
@@ -200,7 +192,7 @@ The expected format for the body is as follow
       "position": 0
     },
     {
-      "productIds": ["productId3", "productId4"],
+      "recipeId": "recipeId1",
       "position": 1
     },
     ...
@@ -214,9 +206,18 @@ The expected format for the body is as follow
 }
 ```
 
-- `contexts` is an array of "contexts", couples of productIds and positions that will each be used to fetch 1 recipe
-- `productIds: string[]` is the equivalent of `surrounding_products_ids` for the single recipe-card route: ids of the products (in your database) between which you will insert the corresponding recipe-card
-- `position: number`: A unique identifier that helps match each recipe card with its corresponding position in your display.  
+- `contexts: object[]` **_(Mandatory)_**: an array of contexts, each used to fetch 1 recipe: a position with either productIds (suggested recipe) or a recipeId (imposed recipe)
+  - `productIds: string[]` **_(Mandatory if no `recipeId` provided)_**: the equivalent of `surrounding_products_ids` for the single recipe-card route: ids of the products (in your database) between which you will insert the corresponding recipe-card
+  - `recipeId: string` 🆕 **_(Mandatory if no `productIds` provided)_**: the equivalent of `recipe_id` for the single recipe-card route: the recipe displayed at this position, whatever the surrounding products
+  - `position: number` **_(Mandatory)_**: a unique identifier that helps match each recipe card with its corresponding position in your display
+- `categoryId: string` **_(Optional)_**: category ID to filter suggested recipes by a specific category
+- `keyword: string` **_(Optional)_**: search keyword to filter suggested recipes by specific terms
+
+:::warning
+  A context takes either `productIds` or `recipeId`, never both: a context with a non-empty `productIds` and a `recipeId` makes the whole request fail with a `400`.
+  An imposed recipe that cannot be loaded is handled like a position without a suggestion (generic redirect card, see `allow_default`).
+:::
+
 :::note
 
  This value (`position`) serves two purposes:
@@ -228,10 +229,6 @@ The expected format for the body is as follow
   The value you provide will be returned unchanged with each card's HTML, allowing you to easily identify where each card should be placed in your interface.
 
 :::
-- `categoryId: string` (optional): Category ID to filter recipes by a specific category
-- `keyword: string` (optional): Search keyword to filter recipes by specific terms
-    
-   
 
 :::warning
   Because the body is in JSON format, this route needs to be called with a `'Content-Type': 'application/json'` header, in addition to the usual headers needed fo all API requests
@@ -241,6 +238,7 @@ For example, instead of calling:
 ```
 GET https://MEALZ_SSR_API_URL/API_VERSION/recipe-card?surrounding_products_ids=["id1","id2"]
 GET https://MEALZ_SSR_API_URL/API_VERSION/recipe-card?surrounding_products_ids=["id3","id4"]
+GET https://MEALZ_SSR_API_URL/API_VERSION/recipe-card?recipe_id=recipeId1
 ```
 You can call:
 ```
@@ -248,12 +246,16 @@ POST https://MEALZ_SSR_API_URL/API_VERSION/recipe-card/multiple
 body: "{
   "contexts": [
     {
-      "productIds": ["productId1", "productId2"],
+      "productIds": ["id1", "id2"],
       "position": 0
     },
     {
-      "productIds": ["productId3", "productId4"],
+      "productIds": ["id3", "id4"],
       "position": 1
+    },
+    {
+      "recipeId": "recipeId1",
+      "position": 2
     },
   ]
 }"
@@ -281,10 +283,10 @@ Unlike all other routes, this route returns a JSON object and not a HTML string.
 }
 ```
 
-In the `data` array, each element will have an attribute `html`, containing the same HTML as would be contained in the single recipe-card route, and an attribute `position`, with the same value as the `position` attribute linked to the product ids that were used to generate the card, so you can easily know where to insert each card in your page.
+In the `data` array, each element will have an attribute `html`, containing the same HTML as would be contained in the single recipe-card route, and an attribute `position`, with the same value as the `position` of the context that was used to generate the card, so you can easily know where to insert each card in your page.
 
 :::info
-  The cards will be returned sorted by ascending position, and not necessarily in the order the product-ids were passed.
+  The cards will be returned sorted by ascending position, and not necessarily in the order the contexts were passed.
 :::
 
 Here is an example of request:
