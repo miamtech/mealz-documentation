@@ -1,5 +1,7 @@
 MealzUIKit UI is SSR HTML/CSS inside the WebView. Branding is applied through **CSS manifests**, not native theme protocols (those belonged to the Older MealzCore stack). Defaults already look fine — register manifests only when you need brand overrides.
 
+Since 1.1, Mealz screens use the SSR API v3 by default, so your overrides must target the v3 markup and CSS variables. See [SSR styling](/docs/web_ssr/styling).
+
 ## Where to Put Your Files
 
 Mealz already ships SSR + retailer default styles inside the WebView. You only add files for **extra brand overrides**, then register them. `CustomStyle` resolves those paths for you (Android assets / iOS main bundle).
@@ -94,3 +96,6 @@ Example manifest:
 }
 ```
 
+## Rotation and Tablets
+
+Mealz screens support rotation, landscape and tablets, with nothing to add in your code. If your app runs on tablets and you override Mealz styles, check that your overrides do not break the layout on those formats.

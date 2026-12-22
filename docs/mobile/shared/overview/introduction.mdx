@@ -4,11 +4,21 @@ export var platform
 
 This library helps you embed Mealz eCommerce experiences inside grocery shopping apps and third-party apps that connect to multiple retailers.
 
-**MealzUIKit** (latest **1.0.0**) is a Kotlin Multiplatform library. Feature journeys (Catalog, Mealz Planner, Recipe Card, Recipe Details, …) run inside a native **WebView** that loads Mealz **SSR** content. You initialize the library once, present feature screens where needed, and optionally style them with CSS manifests.
+**MealzUIKit** (latest **1.1.0**) is a Kotlin Multiplatform library. Feature journeys (Catalog, Mealz Planner, Recipe Card, Recipe Details, …) run inside a native **WebView** that loads Mealz **SSR** content. You initialize the library once, present feature screens where needed, and optionally style them with CSS manifests.
 
 :::info Legacy stack
 Looking for the previous native libraries (**MealzCore** + **MealzAndroid** / **MealziOSSDK**)? Open the Android or iOS navbar dropdown and pick **5.7 (obsolete)**.
 :::
+
+export function MigrationNotice(props) {
+  return (
+    <p>
+      Already on 1.0? See <Link to={`/docs/${props.platform}/migration-1-0-to-1-1`}>Migrating from 1.0 to 1.1</Link>.
+    </p>
+  );
+}
+
+<MigrationNotice platform={props.platform}/>
 
 ## Get Up & Running
 
@@ -29,7 +39,7 @@ export function GettingStartedSteps(props) {
       <li>
         <strong>Styling (optional)</strong> — Defaults already look fine. Register CSS manifests only when you need brand overrides —{' '}
         <Link to={`/docs/${props.platform}/advanced/styling`}>Styling</Link>
-        {' '}(see also <Link to="/docs/web_ssr/v2/main-features/fetching-style">SSR fetching style</Link>).
+        {' '}(see also <Link to="/docs/web_ssr/styling">SSR styling</Link>).
       </li>
     </ol>
   );
@@ -51,7 +61,7 @@ export function BasketBackground(props) {
       In retailer mode, Mealz keeps a copy of the retailer basket and exchanges <strong>deltas</strong> when Mealz recipes add or remove products. Non-Mealz products in the retailer cart are left alone. See{' '}
       <Link to={`/docs/${props.platform}/overview/basket`}>Basket Synchronization</Link>
       {' '}and the{' '}
-      <Link to="/docs/web_ssr/v2/set-up-and-usage/basket-synchronization">SSR basket synchronization</Link>
+      <Link to="/docs/web_ssr/set-up-and-usage/basket-synchronization">SSR basket synchronization</Link>
       {' '}docs for the web-side model (the same SSR APIs power the WebView).
     </p>
   );
@@ -144,7 +154,7 @@ export function PackagesExplained(props) {
       <>
         <p>Add a single package:</p>
         <ul>
-          <li><code>MealzUIKit</code> — SPM / CocoaPods XCFramework (config, basket sync, ViewControllers, WebView)</li>
+          <li><code>MealzUIKit</code> — Swift Package Manager XCFramework (config, basket sync, ViewControllers, WebView)</li>
         </ul>
       </>
     );

@@ -33,7 +33,7 @@ There is a **single** catalog entry point. You choose the starting page with `ro
 | `History(displayVariant?)` | — | Order History as root. |
 | `MyMeals(showTabSelector, defaultSelectedTab?, basketTransferUrl?)` | see My Meals (Catalog journeys below) | Meals / products in basket. |
 
-`displayVariant` (optional `Int`) selects the recipe-card visual variant inside catalog lists where supported.
+`displayVariant` (optional `Int`, `1` or `2`) selects the recipe-card visual variant inside catalog lists where supported. The values are the same as for the Recipe Card component.
 
 :::tip iOS naming
 Nested Kotlin route types flatten in Swift: `FeatureRoute.Catalog.Home` → `FeatureRoute.Catalog.CatalogHome`, `MyMeals` → `CatalogMyMeals`, etc. See the iOS inject sample below.

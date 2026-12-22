@@ -10,6 +10,10 @@ This guide lists every breaking change in V3 and what to change on your side. Wo
 Still calling `/v1/`? Follow [Migrating from V1 to V3](./migration-v1-v3).
 :::
 
+:::info Mobile apps
+Using MealzUIKit in an Android, iOS or KMM app? The library calls the SSR API for you: follow the mobile guide instead ([Android](/docs/android/migration-1-0-to-1-1), [iOS](/docs/ios/migration-1-0-to-1-1), [KMM](/docs/kmm/migration-1-0-to-1-1)).
+:::
+
 :::tip
 When you are done, update your `API_VERSION` constant from `v2` to `v3` in all SSR API calls.
 :::

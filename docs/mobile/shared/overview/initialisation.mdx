@@ -83,6 +83,7 @@ Out of the box (after `start`, no user calls):
 
 - **Authless mode is on** — `isAuthlessModeEnabled()` is `true` until you call `disableAuthlessMode()`.
 - **Identity is a guest** — `getCurrentUser()` is `User.Authless` with an id from `/v2/generate-authless-token` (fetched on first need). Guests can browse and fill a Mealz basket.
+- **`getCurrentUser()` can return `null`** — when no identity is stored yet and the guest id could not be fetched (for example, the device is offline).
 
 Call `disableAuthlessMode()` only if shoppers **must** log in before basket actions. While authless mode is off and the shopper is not logged in, adding to the Mealz basket (and similar actions) triggers your screen’s `redirectToLogIn` callback so you can open your login flow.
 
@@ -135,7 +136,7 @@ SdkConfiguration.shared.setUser(userId: "user-123")`}</code></pre>
 
 <LoginApis platform={props.platform}/>
 
-If the previous identity was `User.Authless` and authless mode is **on**, Mealz may **merge** the guest basket into the logged-in basket (only when a store is already selected; best-effort — failures do not block `setUser`). See [Login and logout](/docs/web_ssr/v2/set-up-and-usage/login-and-logout).
+If the previous identity was `User.Authless` and authless mode is **on**, Mealz may **merge** the guest basket into the logged-in basket (only when a store is already selected; best-effort — failures do not block `setUser`). See [Login and logout](/docs/web_ssr/set-up-and-usage/login-and-logout).
 
 ### Log out
 
@@ -156,6 +157,7 @@ export function LogoutApis(props) {
 
 - Leaving `User.Authenticated` switches to `User.Authless` with a **new** authless id from `/v2/generate-authless-token`.
 - Already `User.Authless` reuses the stored id (no SSR call).
+- If the device is **offline** and a new authless id is needed, `setUser(null)` does not throw, but no identity is set. Call it again once the network is back.
 - Does **not** change the authless-mode flag. With mode still on (default), the shopper can fill a guest basket again; if you had disabled authless mode, basket actions keep calling `redirectToLogIn` until you re-enable it or `setUser("…")`.
 
 ### Session (optional)
@@ -188,7 +190,7 @@ export function StoreApis(props) {
         <p>
         <strong>No Supplier mode</strong> — do <strong>not</strong> call <code>setUser("…")</code> and do <strong>not</strong> set a
         store in the normal flow. Leave authless defaults; store (and retailer) selection is handled by the{' '}
-        <a href="/docs/web_ssr/v2/non-retailer-integration/introduction">Supplier Selector</a> flow:
+        <a href="/docs/web_ssr/non-retailer-integration/introduction">Supplier Selector</a> flow:
         Mealz opens it automatically, or other No Supplier components request it when a store is required.
       </p>
       <pre><code className="language-swift">{`// Only for a specific advanced need — prefer letting SupplierSelector drive this
@@ -203,7 +205,7 @@ SdkConfiguration.shared.setSelectedStoreWithMealzId(mealzStoreId: "mealz-store-i
       <p>
         <strong>No Supplier mode</strong> — do <strong>not</strong> call <code>setUser("…")</code> and do <strong>not</strong> set a
         store in the normal flow. Leave authless defaults; store (and retailer) selection is handled by the{' '}
-        <a href="/docs/web_ssr/v2/non-retailer-integration/introduction">Supplier Selector</a> flow:
+        <a href="/docs/web_ssr/non-retailer-integration/introduction">Supplier Selector</a> flow:
         Mealz opens it automatically, or other No Supplier components request it when a store is required.
       </p>
       <pre><code className="language-kotlin">{`// Only for a specific advanced need — prefer letting SupplierSelector drive this
@@ -213,6 +215,18 @@ SdkConfiguration.setSelectedStoreWithMealzId("mealz-store-id")`}</code></pre>
 }
 
 <StoreApis platform={props.platform}/>
+
+export function ForcedStoreNote(props) {
+  return (
+    <p>
+      In retailer mode, Mealz can also change the store itself when it receives a transferred basket. Register{' '}
+      <code>setForceSelectedStoreListener</code> to keep your app up to date — see{' '}
+      <Link to={`/docs/${props.platform}/features/basket-transfer#keep-your-store-up-to-date`}>Basket Transfer</Link>.
+    </p>
+  );
+}
+
+<ForcedStoreNote platform={props.platform}/>
 
 Using the wrong store API for the key mode throws (external ids are retailer-only; Mealz ids are No Supplier-only).
 
@@ -336,6 +350,14 @@ SdkConfiguration.shared.disableDebugMode()`}</code></pre>
 SdkConfiguration.disableDebugMode()`}</code></pre>
   );
 
+  const ssrVersionCode = isIos ? (
+    <pre><code className="language-swift">{`SdkConfiguration.shared.setSsrApiVersion(version: .v2) // default: .v3`}</code></pre>
+  ) : (
+    <pre><code className="language-kotlin">{`import ai.mealz.uikit.config.SsrApiVersion
+
+SdkConfiguration.setSsrApiVersion(SsrApiVersion.V2) // default: SsrApiVersion.V3`}</code></pre>
+  );
+
   let debugBlurb = "Developer-only. Do not ship with this enabled in production.";
   if (props.platform === "android") {
     debugBlurb =
@@ -369,7 +391,7 @@ SdkConfiguration.disableDebugMode()`}</code></pre>
       <p>
         Sets the locale used for SSR content (<code>Language-id</code>). Values map to ISO language codes (
         <code>fr</code>, <code>en</code>, …). See{' '}
-        <a href="/docs/web_ssr/v2/customization/internationalization">SSR internationalization</a> for custom label files.
+        <a href="/docs/web_ssr/customization/internationalization">SSR internationalization</a> for custom label files.
       </p>
 
       <h3>Profiling</h3>
@@ -387,7 +409,16 @@ SdkConfiguration.disableDebugMode()`}</code></pre>
       <p>
         When enabled, SSR uses your <strong>custom i18n override</strong> files (if configured with Mealz) instead of the
         default Mealz copy. Keep this off unless you have custom label packs. Details:{' '}
-        <a href="/docs/web_ssr/v2/customization/internationalization">SSR internationalization</a>.
+        <a href="/docs/web_ssr/customization/internationalization">SSR internationalization</a>.
+      </p>
+
+      <h3>SSR API Version</h3>
+      <p><strong>Default:</strong> <code>v3</code>.</p>
+      {ssrVersionCode}
+      <p>
+        Mealz screens load their content and styles from the SSR API v3. To stay on v2 for now, call this right after{' '}
+        <code>start</code> and before opening any Mealz screen. Recipe card variants are numbered differently in each
+        version: see <Link to={`/docs/${props.platform}/features/recipe-card`}>Recipe Card</Link>.
       </p>
 
       <h3>Debug Mode</h3>

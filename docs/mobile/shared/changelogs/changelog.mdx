@@ -1,3 +1,25 @@
+## 1.1.0
+
+**Breaking changes**
+
+- Mealz screens use the SSR API v3 by default. Call `setSsrApiVersion` to stay on v2.
+- Recipe card variants are renumbered with the SSR API v3: the former variant 3 is now variant 2.
+- Recipe cards always keep the height set in `dimensions`, or the default one.
+- `getCurrentUser()` can return `null`.
+- Android: `compileSdk` 37, Android Gradle Plugin 9.1 and Kotlin 2.3 are required. KMM projects with iOS targets need Kotlin 2.4.
+- iOS: iOS 15 is required, Intel simulators are no longer supported, and new versions are available through Swift Package Manager only.
+
+**New features**
+
+- Rotation, landscape and tablet support, including the safe areas when your app draws edge-to-edge.
+- `setForceSelectedStoreListener`: get notified when a basket transfer changes the store.
+- Recipe tags are now always rendered by the SSR API v3, even if you stay on v2 for the other screens.
+
+**Fixes**
+
+- `setUser(null)` no longer crashes when the device is offline.
+- Android: Mealz screens no longer pause the timers of the other WebViews of your app.
+
 ## 1.0.0
 
 Initial MealzUIKit documentation cut for the WebView + SSR mobile stack:
