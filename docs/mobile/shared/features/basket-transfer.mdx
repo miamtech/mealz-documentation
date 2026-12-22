@@ -98,7 +98,7 @@ export function BasketTransferReceiveInject(props) {
 
 ### Keep your store up to date
 
-A transferred basket belongs to one store. When it is not the one selected in your app, Mealz switches to it. Register a listener once, after `start`, to update the store shown in your app:
+**Since 1.1.** A transferred basket belongs to one store. When it is not the one selected in your app, Mealz switches to it. Register a listener once, after `start`, to update the store shown in your app:
 
 export function ForceSelectedStoreInject(props) {
   if (props.platform === "ios") {

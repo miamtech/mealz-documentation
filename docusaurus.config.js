@@ -45,7 +45,7 @@ export default {
         lastVersion: 'current',
         versions: {
           current: {
-            label: "1.1",
+            label: "1.x",
             path: "/"
           },
           "5.7": {
@@ -134,7 +134,7 @@ export default {
             to: "docs/android/Introduction",
             items: [
               {
-                label: "1.1",
+                label: "1.x",
                 to: "docs/android/Introduction",
                 activeBasePath: "docs/android/",
               },
@@ -151,7 +151,7 @@ export default {
             to: "docs/ios/Introduction",
             items: [
               {
-                label: "1.1",
+                label: "1.x",
                 to: "docs/ios/Introduction",
                 activeBasePath: "docs/ios/",
               },

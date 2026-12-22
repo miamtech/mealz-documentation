@@ -83,7 +83,7 @@ Out of the box (after `start`, no user calls):
 
 - **Authless mode is on** — `isAuthlessModeEnabled()` is `true` until you call `disableAuthlessMode()`.
 - **Identity is a guest** — `getCurrentUser()` is `User.Authless` with an id from `/v2/generate-authless-token` (fetched on first need, for example when the first Mealz screen opens). Guests can browse and fill a Mealz basket.
-- **`getCurrentUser()` can return `null`** — when no identity is stored yet and the guest id could not be fetched (for example, the device is offline).
+- **`getCurrentUser()` can return `null`** (since 1.1) — when no identity is stored yet and the guest id could not be fetched (for example, the device is offline).
 
 Call `disableAuthlessMode()` only if shoppers **must** log in before basket actions. While authless mode is off and the shopper is not logged in, adding to the Mealz basket (and similar actions) triggers your screen’s `redirectToLogIn` callback so you can open your login flow.
 
@@ -157,7 +157,7 @@ export function LogoutApis(props) {
 
 - Leaving `User.Authenticated` switches to `User.Authless` with a **new** authless id from `/v2/generate-authless-token`.
 - Already `User.Authless` reuses the stored id (no SSR call).
-- If the device is **offline** and a new authless id is needed, `setUser(null)` does not throw, but no identity is set yet. You do not need to call it again: Mealz tries to fetch the guest id each time a Mealz screen or component opens. A screen opened while still offline shows the error state: once the network is back, close it and open it again (**Retry** only reloads the page, it does not fetch the guest id).
+- **Since 1.1**, if the device is **offline** and a new authless id is needed, `setUser(null)` does not throw, but no identity is set yet. You do not need to call it again: Mealz tries to fetch the guest id each time a Mealz screen or component opens. A screen opened while still offline shows the error state: once the network is back, close it and open it again (**Retry** only reloads the page, it does not fetch the guest id).
 - Does **not** change the authless-mode flag. With mode still on (default), the shopper can fill a guest basket again; if you had disabled authless mode, basket actions keep calling `redirectToLogIn` until you re-enable it or `setUser("…")`.
 
 ### Session (optional)
@@ -219,7 +219,7 @@ SdkConfiguration.setSelectedStoreWithMealzId("mealz-store-id")`}</code></pre>
 export function ForcedStoreNote(props) {
   return (
     <p>
-      In retailer mode, Mealz can also change the store itself when it receives a transferred basket. Register{' '}
+      <strong>Since 1.1</strong>, in retailer mode, Mealz can also change the store itself when it receives a transferred basket. Register{' '}
       <code>setForceSelectedStoreListener</code> to keep your app up to date — see{' '}
       <Link to={`/docs/${props.platform}/features/basket-transfer#keep-your-store-up-to-date`}>Basket Transfer</Link>.
     </p>
@@ -413,7 +413,7 @@ SdkConfiguration.setSsrApiVersion(SsrApiVersion.V2) // default: SsrApiVersion.V3
       </p>
 
       <h3>SSR API Version</h3>
-      <p><strong>Default:</strong> <code>v3</code>.</p>
+      <p><strong>Since 1.1.</strong> <strong>Default:</strong> <code>v3</code>.</p>
       {ssrVersionCode}
       <p>
         Mealz screens load their content and styles from the SSR API v3. To stay on v2 for now, call this right after{' '}

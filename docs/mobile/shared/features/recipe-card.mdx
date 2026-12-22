@@ -34,7 +34,7 @@ If you [stay on the SSR API v2](#staying-on-the-ssr-api-v2), keep the 1.0 number
 
 ### Card Height
 
-The card always uses the height from `dimensions`, or the default one. A height set by a `Modifier` or by the parent container is ignored. To change it, pass `dimensions`:
+Since 1.1, the card always uses the height from `dimensions`, or the default one. A height set by a `Modifier` or by the parent container is ignored. To change it, pass `dimensions`:
 
 export function RecipeCardHeight(props) {
   if (props.platform === "ios") {
