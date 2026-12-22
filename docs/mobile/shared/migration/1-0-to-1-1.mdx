@@ -119,7 +119,7 @@ export function MigrationUser(props) {
 
 <MigrationUser platform={props.platform}/>
 
-`setUser(null)` no longer crashes when the device is offline. Call it again once the network is back.
+`setUser(null)` no longer crashes when the device is offline. You do not need to call it again: Mealz tries to fetch the guest id each time a Mealz screen or component opens.
 
 ### Basket Transfer (Retailer Mode)
 
