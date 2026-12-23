@@ -420,6 +420,10 @@ SdkConfiguration.setSsrApiVersion(SsrApiVersion.V2) // default: SsrApiVersion.V3
         <code>start</code> and before opening any Mealz screen. Recipe card variants are numbered differently in each
         version: see <Link to={`/docs/${props.platform}/features/recipe-card`}>Recipe Card</Link>.
       </p>
+      <p>
+        This choice is saved on the device. To go back to v3, call <code>setSsrApiVersion</code> with <code>V3</code>:
+        removing the call is not enough.
+      </p>
 
       <h3>Debug Mode</h3>
       <p><strong>Default:</strong> disabled.</p>

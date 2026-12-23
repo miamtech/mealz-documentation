@@ -25,8 +25,8 @@ If you [stay on the SSR API v2](#staying-on-the-ssr-api-v2), keep the 1.0 number
 | Parameter | Type | Required | Default | What it does |
 |-----------|------|----------|---------|--------------|
 | `displayRecipe` | `DisplayRecipe` | yes | — | Which recipe to show (Mealz id or external id). |
-| `orientation` | `RecipeCardOrientation` | no | `VERTICAL` | `VERTICAL` or `HORIZONTAL` layout. |
-| `dimensions` | `RecipeCardDimensions?` | no | orientation defaults | Card height, and optional width. Defaults: height `360` in vertical, `188` in horizontal; width fills parent unless set. See [Card height](#card-height). |
+| `orientation` | `RecipeCardOrientation` | no | `VERTICAL` | `VERTICAL` or `HORIZONTAL` layout. Required on iOS. |
+| `dimensions` | `RecipeCardDimensions?` | no | orientation defaults | Card height, and optional width. Defaults: height `360` in vertical, `188` in horizontal; width fills parent unless set. Required on iOS: use `360` in vertical, `188` in horizontal. See [Card height](#card-height). |
 | `displayVariant` | `Int?` | no | `null` | Visual variant of the card: `1` (default) or `2`. |
 | `navigationCallback` | `RecipeCardNavigationCallback` | yes | — | Open recipe details when the shopper taps the card. |
 | `modifier` | Compose `Modifier` | no | — | Layout wrapper. Does not change the card height. |
@@ -34,16 +34,26 @@ If you [stay on the SSR API v2](#staying-on-the-ssr-api-v2), keep the 1.0 number
 
 ### Card Height
 
-Since 1.1, the card always uses the height from `dimensions`, or the default one. A height set by a `Modifier` or by the parent container is ignored. To change it, pass `dimensions`:
-
 export function RecipeCardHeight(props) {
   if (props.platform === "ios") {
     return (
-      <pre><code className="language-swift">{`dimensions: RecipeCardDimensions(height: 400, width: nil)`}</code></pre>
+      <>
+        <p>
+          Since 1.1, the card always uses the height from <code>dimensions</code>, which is required on iOS. A height set
+          by the parent view is ignored. To change it, pass another height:
+        </p>
+        <pre><code className="language-swift">{`dimensions: RecipeCardDimensions(height: 400, width: nil)`}</code></pre>
+      </>
     );
   }
   return (
-    <pre><code className="language-kotlin">{`dimensions = RecipeCardDimensions(height = 400)`}</code></pre>
+    <>
+      <p>
+        Since 1.1, the card always uses the height from <code>dimensions</code>, or the default one. A height set by a{' '}
+        <code>Modifier</code> or by the parent container is ignored. To change it, pass <code>dimensions</code>:
+      </p>
+      <pre><code className="language-kotlin">{`dimensions = RecipeCardDimensions(height = 400)`}</code></pre>
+    </>
   );
 }
 

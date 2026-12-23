@@ -21,6 +21,8 @@ export function StayOnV2(props) {
 
 <StayOnV2 platform={props.platform}/>
 
+This choice is saved on the device. To go back to v3, call `setSsrApiVersion` with `V3`: removing the call is not enough.
+
 Recipe tags always use v3, even if you stay on v2 for the other screens.
 
 ## Installation
@@ -86,11 +88,19 @@ If you stay on the SSR API v2, keep your current values.
 export function MigrationHeight(props) {
   return (
     <>
-      <p>
-        The recipe card now always keeps its own height: <code>360</code> in vertical, <code>188</code> in horizontal. A
-        height set by {props.platform === "ios" ? "the parent view" : <>a <code>Modifier</code> or by the parent container</>}{' '}
-        no longer applies. To change it, pass <code>dimensions</code>:
-      </p>
+      {props.platform === "ios" ? (
+        <p>
+          The recipe card now always uses the height from <code>dimensions</code>, which is required on iOS. Use{' '}
+          <code>360</code> in vertical and <code>188</code> in horizontal. A height set by the parent view no longer
+          applies. To change it, pass another height:
+        </p>
+      ) : (
+        <p>
+          The recipe card now always keeps its own height: <code>360</code> in vertical, <code>188</code> in horizontal. A
+          height set by a <code>Modifier</code> or by the parent container no longer applies. To change it, pass{' '}
+          <code>dimensions</code>:
+        </p>
+      )}
       {props.platform === "ios" ? (
         <pre><code className="language-swift">{`dimensions: RecipeCardDimensions(height: 400, width: nil)`}</code></pre>
       ) : (
