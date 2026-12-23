@@ -23,8 +23,8 @@ This is **not** the same as `redirectToCart` (open your in-app cart while browsi
 
 SSR background:
 
-- [Non-retailer introduction](/docs/web_ssr/v2/non-retailer-integration/introduction)
-- [Receiving baskets from affiliated websites](/docs/web_ssr/v2/customization/affiliated-websites)
+- [Non-retailer introduction](/docs/web_ssr/non-retailer-integration/introduction)
+- [Receiving baskets from affiliated websites](/docs/web_ssr/customization/affiliated-websites)
 
 ---
 
@@ -95,3 +95,26 @@ export function BasketTransferReceiveInject(props) {
 }
 
 <BasketTransferReceiveInject platform={props.platform}/>
+
+### Keep your store up to date
+
+**Since 1.1.** A transferred basket belongs to one store. When it is not the one selected in your app, Mealz switches to it. Register a listener once, after `start`, to update the store shown in your app:
+
+export function ForceSelectedStoreInject(props) {
+  if (props.platform === "ios") {
+    return (
+      <pre><code className="language-swift">{`SdkConfiguration.shared.setForceSelectedStoreListener { externalStoreId in
+    // Update the selected store in your app
+}`}</code></pre>
+    );
+  }
+  return (
+    <pre><code className="language-kotlin">{`SdkConfiguration.setForceSelectedStoreListener { externalStoreId ->
+    // Update the selected store in your app
+}`}</code></pre>
+  );
+}
+
+<ForceSelectedStoreInject platform={props.platform}/>
+
+`externalStoreId` is your own store id. Mealz has already selected this store on its side: you do not need to call `setSelectedStoreWithExternalId` again.

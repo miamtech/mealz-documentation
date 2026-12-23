@@ -1,28 +1,77 @@
+import Link from '@docusaurus/Link';
 import { GuestCountTip } from './guestCountAdmonitions';
 
 Embed a single recipe card in search grids, shelves, or product pages. The card is an opaque WebView component (`FeatureRoute.Recipe.Card`).
 
 ## Visual Overview
 
-`displayVariant` (`1`–`3`) and `orientation` (`VERTICAL` / `HORIZONTAL`) combine into six layouts:
+`displayVariant` (`1` or `2`) and `orientation` (`VERTICAL` / `HORIZONTAL`) combine into four layouts:
 
 | | Vertical | Horizontal |
 |---|----------|------------|
-| **Variant 1** | <img src="https://storage.googleapis.com/assets.miam.tech/kmm_documentation/shared/examples/recipeCardVariant1Vertical.png" alt="Variant 1 vertical" style={{maxWidth: '160px'}} /> | <img src="https://storage.googleapis.com/assets.miam.tech/kmm_documentation/shared/examples/recipeCardVariant1Horizontal.png" alt="Variant 1 horizontal" style={{maxWidth: '240px'}} /> |
-| **Variant 2** | <img src="https://storage.googleapis.com/assets.miam.tech/kmm_documentation/shared/examples/recipeCardVariant2Vertical.png" alt="Variant 2 vertical" style={{maxWidth: '160px'}} /> | <img src="https://storage.googleapis.com/assets.miam.tech/kmm_documentation/shared/examples/recipeCardVariant2Horizontal.png" alt="Variant 2 horizontal" style={{maxWidth: '240px'}} /> |
-| **Variant 3** | <img src="https://storage.googleapis.com/assets.miam.tech/kmm_documentation/shared/examples/recipeCardVariant3Vertical.png" alt="Variant 3 vertical" style={{maxWidth: '160px'}} /> | <img src="https://storage.googleapis.com/assets.miam.tech/kmm_documentation/shared/examples/recipeCardVariant3Horizontal.png" alt="Variant 3 horizontal" style={{maxWidth: '240px'}} /> |
+| **Variant 1** | <img src="https://storage.googleapis.com/assets.miam.tech/kmm_documentation/web/v3/examples/CardVariant1.png" alt="Variant 1 vertical" style={{maxWidth: '160px'}} /> | <img src="https://storage.googleapis.com/assets.miam.tech/kmm_documentation/web/v3/examples/CardVariant1Horizontal.png" alt="Variant 1 horizontal" style={{maxWidth: '240px'}} /> |
+| **Variant 2** | <img src="https://storage.googleapis.com/assets.miam.tech/kmm_documentation/web/v3/examples/CardVariant2.png" alt="Variant 2 vertical" style={{maxWidth: '160px'}} /> | <img src="https://storage.googleapis.com/assets.miam.tech/kmm_documentation/web/v3/examples/CardVariant2Horizontal.png" alt="Variant 2 horizontal" style={{maxWidth: '240px'}} /> |
+
+Variant 2 shows the like button in the footer instead of the top-right corner.
+
+:::warning Variant numbers changed in 1.1
+These numbers apply to the SSR API v3, used by default since 1.1. The card that was variant `3` in 1.0 is now variant `2`, and the former variant `2` no longer exists. Variant `3` is reserved for Mealz screens: do not use it in your app.
+
+If you [stay on the SSR API v2](#staying-on-the-ssr-api-v2), keep the 1.0 numbers.
+:::
 
 ## Parameters
 
 | Parameter | Type | Required | Default | What it does |
 |-----------|------|----------|---------|--------------|
 | `displayRecipe` | `DisplayRecipe` | yes | — | Which recipe to show (Mealz id or external id). |
-| `orientation` | `RecipeCardOrientation` | no | `VERTICAL` | `VERTICAL` or `HORIZONTAL` layout. |
-| `dimensions` | `RecipeCardDimensions?` | no | orientation defaults | Pixel height (and optional width). Defaults: vertical height `360`, horizontal height `188`; width fills parent unless set. |
-| `displayVariant` | `Int?` | no | `null` | Visual variant of the card (SSR `display_variant`). |
+| `orientation` | `RecipeCardOrientation` | no | `VERTICAL` | `VERTICAL` or `HORIZONTAL` layout. Required on iOS. |
+| `dimensions` | `RecipeCardDimensions?` | no | orientation defaults | Card height, and optional width. Defaults: height `360` in vertical, `188` in horizontal; width fills parent unless set. Required on iOS: use `360` in vertical, `188` in horizontal. See [Card height](#card-height). |
+| `displayVariant` | `Int?` | no | `null` | Visual variant of the card: `1` (default) or `2`. |
 | `navigationCallback` | `RecipeCardNavigationCallback` | yes | — | Open recipe details when the shopper taps the card. |
-| `modifier` | Compose `Modifier` | no | — | Layout wrapper. |
+| `modifier` | Compose `Modifier` | no | — | Layout wrapper. Does not change the card height. |
 | `stateContent` | state overlays | no | library default | Optional loading UI. |
+
+### Card Height
+
+export function RecipeCardHeight(props) {
+  if (props.platform === "ios") {
+    return (
+      <>
+        <p>
+          Since 1.1, the card always uses the height from <code>dimensions</code>, which is required on iOS. A height set
+          by the parent view is ignored. To change it, pass another height:
+        </p>
+        <pre><code className="language-swift">{`dimensions: RecipeCardDimensions(height: 400, width: nil)`}</code></pre>
+      </>
+    );
+  }
+  return (
+    <>
+      <p>
+        Since 1.1, the card always uses the height from <code>dimensions</code>, or the default one. A height set by a{' '}
+        <code>Modifier</code> or by the parent container is ignored. To change it, pass <code>dimensions</code>:
+      </p>
+      <pre><code className="language-kotlin">{`dimensions = RecipeCardDimensions(height = 400)`}</code></pre>
+    </>
+  );
+}
+
+<RecipeCardHeight platform={props.platform}/>
+
+### Staying on the SSR API v2
+
+export function RecipeCardV2Note(props) {
+  return (
+    <p>
+      If you call <code>setSsrApiVersion</code> to stay on v2 (see{' '}
+      <Link to={`/docs/${props.platform}/overview/initialisation#optional-configuration`}>Optional Configuration</Link>),
+      the 1.0 variant numbers (<code>1</code> to <code>3</code>) still apply.
+    </p>
+  );
+}
+
+<RecipeCardV2Note platform={props.platform}/>
 
 ### `DisplayRecipe`
 

@@ -1,0 +1,150 @@
+import Link from '@docusaurus/Link';
+
+This page lists what to change in your app to move from MealzUIKit 1.0 to 1.1.
+
+## SSR API v3 by Default
+
+Mealz screens now load their content and styles from the SSR API v3. If you override Mealz styles, your overrides must target the v3 styles: see [SSR styling](/docs/web_ssr/styling).
+
+You can stay on v2 for now. Call this right after `start`, before opening any Mealz screen:
+
+export function StayOnV2(props) {
+  if (props.platform === "ios") {
+    return (
+      <pre><code className="language-swift">{`SdkConfiguration.shared.setSsrApiVersion(version: .v2)`}</code></pre>
+    );
+  }
+  return (
+    <pre><code className="language-kotlin">{`SdkConfiguration.setSsrApiVersion(SsrApiVersion.V2)`}</code></pre>
+  );
+}
+
+<StayOnV2 platform={props.platform}/>
+
+This choice is saved on the device. To go back to v3, call `setSsrApiVersion` with `V3`: removing the call is not enough.
+
+Recipe tags always use v3, even if you stay on v2 for the other screens.
+
+## Installation
+
+export function MigrationInstall(props) {
+  const android = (
+    <table>
+      <thead><tr><th>Requirement</th><th>Minimum version</th></tr></thead>
+      <tbody>
+        <tr><td><code>compileSdk</code></td><td>37</td></tr>
+        <tr><td>Android Gradle Plugin</td><td>9.1</td></tr>
+        <tr><td>JVM target</td><td>11</td></tr>
+        <tr><td>Kotlin</td><td>{props.platform === "kmm" ? "2.4 with iOS targets, 2.3 otherwise" : "2.3"}</td></tr>
+      </tbody>
+    </table>
+  );
+  if (props.platform === "ios") {
+    return (
+      <ul>
+        <li><strong>iOS 15 minimum</strong>, instead of iOS 12.</li>
+        <li>
+          <strong>Swift Package Manager only</strong>: new versions are no longer published to CocoaPods. Remove{' '}
+          <code>pod 'MealzUIKit'</code> from your <code>Podfile</code>, run <code>pod install</code>, then add the package
+          as described in <Link to="/docs/ios/overview/installation">Installation</Link>.
+        </li>
+        <li><strong>Intel simulators</strong> are no longer supported.</li>
+      </ul>
+    );
+  }
+  return (
+    <>
+      <pre><code className="language-kotlin">{`implementation("ai.mealz:ui-kit:1.1.0")`}</code></pre>
+      {android}
+      <p><code>minSdk</code> is still 24.</p>
+      {props.platform === "kmm" && (
+        <p>
+          On iOS, the minimum version is now <strong>iOS 15</strong>, and the <code>iosX64</code> target (Intel simulators)
+          is no longer supported.
+        </p>
+      )}
+    </>
+  );
+}
+
+<MigrationInstall platform={props.platform}/>
+
+## Changes in Your Code
+
+### Recipe Card Variants
+
+With the SSR API v3, update the value of `displayVariant`, for the recipe card and for the catalog routes:
+
+| 1.0 | 1.1 | Notes |
+|---|---|---|
+| `1` | `1` | No change. |
+| `2` | _(removed)_ | This card no longer exists. In 1.1, `2` shows the former variant `3`. |
+| `3` | `2` | Same card, new number. |
+
+If you stay on the SSR API v2, keep your current values.
+
+### Recipe Card Height
+
+export function MigrationHeight(props) {
+  return (
+    <>
+      {props.platform === "ios" ? (
+        <p>
+          The recipe card now always uses the height from <code>dimensions</code>, which is required on iOS. Use{' '}
+          <code>360</code> in vertical and <code>188</code> in horizontal. A height set by the parent view no longer
+          applies. To change it, pass another height:
+        </p>
+      ) : (
+        <p>
+          The recipe card now always keeps its own height: <code>360</code> in vertical, <code>188</code> in horizontal. A
+          height set by a <code>Modifier</code> or by the parent container no longer applies. To change it, pass{' '}
+          <code>dimensions</code>:
+        </p>
+      )}
+      {props.platform === "ios" ? (
+        <pre><code className="language-swift">{`dimensions: RecipeCardDimensions(height: 400, width: nil)`}</code></pre>
+      ) : (
+        <pre><code className="language-kotlin">{`dimensions = RecipeCardDimensions(height = 400)`}</code></pre>
+      )}
+    </>
+  );
+}
+
+<MigrationHeight platform={props.platform}/>
+
+### Current User
+
+`getCurrentUser()` can now return `null`, when no identity is stored yet and the guest id could not be fetched:
+
+export function MigrationUser(props) {
+  if (props.platform === "ios") {
+    return (
+      <pre><code className="language-swift">{`let user: User? = try await SdkConfiguration.shared.getCurrentUser()`}</code></pre>
+    );
+  }
+  return (
+    <pre><code className="language-kotlin">{`val user: User? = SdkConfiguration.getCurrentUser()`}</code></pre>
+  );
+}
+
+<MigrationUser platform={props.platform}/>
+
+`setUser(null)` no longer crashes when the device is offline. You do not need to call it again: Mealz tries to fetch the guest id each time a Mealz screen or component opens.
+
+### Basket Transfer (Retailer Mode)
+
+export function MigrationTransfer(props) {
+  return (
+    <p>
+      Mealz can change the store when it receives a transferred basket. Register{' '}
+      <code>setForceSelectedStoreListener</code> to update the store in your app: see{' '}
+      <Link to={`/docs/${props.platform}/features/basket-transfer#keep-your-store-up-to-date`}>Basket Transfer</Link>.
+    </p>
+  );
+}
+
+<MigrationTransfer platform={props.platform}/>
+
+### Rotation and Tablets
+
+Mealz screens now support rotation and tablets, with nothing to add in your code. If your app runs on tablets and you override Mealz styles, check that your overrides do not break the layout on those formats.
